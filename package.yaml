@@ -1,0 +1,23 @@
+name: ollama-brick-demo
+version: 0.0.0.0
+github: black-belt-badger/ollama-brick-demo
+license: MIT
+author: Marek Dudek
+maintainer: Marek Dudek
+synopsis: Standalone workspace for an offline Ollama Brick walkthrough
+description: A starting point for learning how to step through a recorded Ollama workflow, including an interrupted stream.
+category: Education
+tested-with: GHC == 9.10.3
+extra-source-files:
+  - README.md
+  - package.yaml
+  - stack.yaml
+  - stack.yaml.lock
+  - ci/verify.sh
+executables:
+  ollama-brick-demo:
+    source-dirs: app
+    main: Main.hs
+    ghc-options: -Wall -Wcompat
+    dependencies:
+      - base >= 4.20 && < 4.21
