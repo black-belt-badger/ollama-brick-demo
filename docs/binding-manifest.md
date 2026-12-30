@@ -156,6 +156,14 @@ The replay model owns its key and action types, legal route/page combinations, n
 
 The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)
 
+### What the replay model checks at compile time
+
+In [Model.hs](../design/Model.hs), `Page m` and `Action m` share a phase index. The signature `bindings :: Route -> Page m -> [Binding m]` ties the returned actions to the supplied page through `Binding m = BindingOf Key (Action m)`. Matching `Review` fixes the phase to `Reviewing`, so Esc can bind `Back` there and GHC rejects `Reset`, which requires `Finished`. The Pause page binds Enter, Esc and x to `End Complete`, `End Stopped` and `End Incomplete`. All three results share the Finished phase. The polymorphic `Quit :: Action m` lets every page append the same q binding.
+
+`Scene :: Route -> Page m -> Scene` hides the phase so one list can contain pages of different phases. Route is an ordinary value. `Scene Local Review` type-checks, but `scenes` omits it, and local Draft binds Enter to `StartLocal` while cloud Draft binds Enter to `Inspect`. The model authors those choices. [Interaction.hs](../design/Interaction.hs) assigns targets and effects to the actions. The phase index alone cannot establish that a target is reachable or that a key is unique. [The design checks](../design/check.sh) demonstrate the distinction by trying both a wrong-phase action and a duplicate shortcut.
+
+Keep pages, actions, routes, endings, synthetic usage and cost rules here. SEC/EDGAR needs separate Browse and Find command tables with row-dependent availability. Its `Quit` is legal only in Browse. Both demos can reuse the kit’s ordinary `BindingOf` pair without agreeing on a state type or a keyboard vocabulary. This demo translates its own `Key` to the kit’s `PhysicalKey` at the projection boundary. [Filing model](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/d2cd7000f8f1b129d56c458cd312033efd51e96d/design/Model.hs)
+
 ### From replay bindings to scenes
 
 `bindingsJSON` maps over the model’s `Scene route page` values. Daemon and Direct each have six playable scenes; Local has five because it skips cloud review. For each of the 17 scenes, the model supplies available keys and its chart name. `Interaction.physical` adapts the closed replay key type to the kit’s `PhysicalKey`, and the local `eventName` supplies the chart event. [Replay projection](../design/Bindings.hs) · [Scene and action model](../design/Model.hs) · [Chart mapping](../design/Interaction.hs)
