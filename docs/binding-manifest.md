@@ -85,6 +85,19 @@ The generated replay manifest joins `chat.scxml` to `chat.tui.yaml`. Daemon and 
 
 The demo owns route choices, ending semantics, progress assignments, fixture costs and which evidence appears at each size. From this checkout, `./play --generated --check` preflights the generated bundle and `npm --prefix mockup test` exercises all nine route/ending combinations. [Haskell projection](../design/Bindings.hs) · [Replay tests](../mockup/test.mjs)
 
+## How the generated replay chart runs
+
+`chat.scxml` starts in `DaemonDraft` and uses 17 flat, playable states. The state ID carries both route and phase. Tab cycles Daemon, Local and Direct from their drafts. Daemon and Direct go through Review before starting playback. Local enters Pause directly. Each route has three result states. They accept Enter to start over on the same route. Only `closed`, reached via `letter_q`, is final. [Generated replay chart](generated/chat.scxml) · [Manifest](generated/bindings.json)
+
+| Keys from startup | Active leaf | What happens in the chart |
+| --- | --- | --- |
+| Tab, Enter | `LocalPause` | Starting playback sets `reply` to `Hel` and increments `attempts` to 1. |
+| x | `LocalIncomplete` | `letter_x` keeps the partial reply, sets `triedIncomplete` to 1, then computes `progress` as `Tried 1/3`. |
+| Enter | `LocalDraft` | Reset clears the reply. The attempt count and ending flags survive. |
+| Enter, Enter | `LocalComplete` | The second attempt appends the terminal delta once, giving `Hello!`. The complete flag is set before summing the flags, giving two attempts and `Tried 2/3`. |
+
+Pause handles named events without payloads or guards. Enter completes, Esc stops, and x drops the recording. Both Stopped and Incomplete preserve `Hel` but set different flags. Counting flags makes repeated endings idempotent for progress while every new playback increments `attempts`. A fresh session initializes the reply, attempt count, progress label and three flags. Which route needs review, what qualifies as an ending, and which data survives reset are all replay rules. Changing the terminal delta to `XX` in a temporary copy still passed player preflight and produced `HelXX`. [Chart generator](../design/Interaction.hs) · [Replay acceptance tests](../mockup/test.mjs)
+
 ## Reproduce the checks
 
 Run in either checkout after setup. Stack is needed for generation and
