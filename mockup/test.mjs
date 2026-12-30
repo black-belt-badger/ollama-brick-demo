@@ -1,14 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
-import { compileDocument } from './.studio/dist/index.js';
-import { loadPlayer, displayLines } from '@black-belt-badger/tui-mockup-kit';
+import { displayLines } from '@black-belt-badger/tui-mockup-kit';
+import { loadTestBundle } from '@black-belt-badger/tui-mockup-kit/testing';
 
-const { start, press, project } = await loadPlayer(fileURLToPath(new URL('../docs/generated/bindings.json', import.meta.url)));
+const { start, press, project, assertFrame, assertStudioSnapshot } =
+  await loadTestBundle(new URL('../docs/generated/bindings.json', import.meta.url));
 
-const board = readFileSync(new URL('../docs/generated/chat.tui.yaml', import.meta.url), 'utf8');
-const screens = new Map(compileDocument(board).screens.map(s => [s.name, s]));
 const sizes = [[40, 12], [80, 16], [132, 20]];
 const routes = [
   ['Daemon', 'CLOUD via daemon', 0],
@@ -24,23 +21,19 @@ const endings = [
 function inspect(s, name, ...labels) {
   assert.equal(s.activeStateIds().at(-1), name);
   for (const [width, height] of sizes) {
-    const screen = project(s, width, height);
-    assert.deepEqual(screen.viewport, { cols: width, rows: height });
-    const text = displayLines(screen, true).join('\n');
-    assert.doesNotMatch(text, /\x1b/);
+    const { screen, lines } = assertFrame(s, width, height);
+    const text = lines.join('\n');
     for (const label of ['OFFLINE REPLAY', 'Greet me in one word.', 'q quit', ...labels]) {
       assert.ok(text.includes(label), name + ' missing ' + label + '\n' + text);
     }
-    const reference = screens.get(screen.name);
-    assert.equal(screen.ansi, reference.ansi, screen.name);
+    assertStudioSnapshot(screen);
   }
 }
 
 for (const [route, destination, tabs] of routes) {
   for (const [key, ending, reply, evidence] of endings) {
     test(route + ' / ' + ending, async t => {
-      const s = await start();
-      t.after(() => s.dispose());
+      const s = await start(t);
       for (let i = 0; i < tabs; i++) await press(s, 'tab');
       inspect(s, route + 'Draft', destination, 'Tab route', 'Tried 0/3');
       await press(s, 'enter');
@@ -76,8 +69,7 @@ for (const [route, destination, tabs] of routes) {
 }
 
 test('back, ignored input and resizing preserve the session', async t => {
-  const s = await start();
-  t.after(() => s.dispose());
+  const s = await start(t);
   await press(s, 'enter');
   const before = s.snapshot();
   for (const key of ['x', 'tab', 'z']) await press(s, key);
@@ -92,8 +84,7 @@ test('back, ignored input and resizing preserve the session', async t => {
 });
 
 test('one session can try all endings, repeat one and keep distinct progress', async t => {
-  const s = await start();
-  t.after(() => s.dispose());
+  const s = await start(t);
   let attempts = 0;
   for (const [key, n] of [['x', 1], ['x', 1], ['escape', 2], ['enter', 3]]) {
     for (const event of ['enter', 'enter', key]) await press(s, event);
@@ -106,8 +97,7 @@ test('one session can try all endings, repeat one and keep distinct progress', a
     await press(s, 'enter');
   }
   assert.equal(s.snapshot().progress, 'Tried 3/3');
-  const fresh = await start();
-  t.after(() => fresh.dispose());
+  const fresh = await start(t);
   assert.equal(fresh.snapshot().progress, 'Tried 0/3');
   assert.equal(fresh.snapshot().attempts, 0);
 });
