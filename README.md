@@ -2,6 +2,8 @@
 
 ## Parked on 31 December 2026
 
+[Resume the cloud replay comparison (Ollama #70)](https://github.com/black-belt-badger/ollama-brick-demo/issues/70)
+
 We integrated the native offline replay in [PR #67](https://github.com/black-belt-badger/ollama-brick-demo/pull/67). Three routes each support Complete, Stopped and Incomplete. All nine combinations matched the generated mockup at three terminal sizes in colour and monochrome, for 54 comparisons.
 
 The fixed recording made small differences repeatable. Comparing the wide Complete view with the original mockup recovered the line-item cost breakdown and tokens per second. Checking compact views exposed a missing no-retry cue. The walkthrough demonstrates how the interface communicates illustrative costs and uncertain outcomes. Live inference, billing and SQLite history remain design ideas.
