@@ -91,6 +91,10 @@ data. It runs separately from the starter and never calls Ollama.
 
 ## Verify the native replay
 
+The shared test harness opens an isolated tmux terminal and sends the same keys to
+the native executable and its generated reference. This demo chooses the three routes and endings, compares every visible phrase and each cost line, and checks reset, paste and interrupt behavior.
+[Harness contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/b40d28ed6c94613c47485731fedc9d01a746d56b/README.md#comparing-native-brick-to-a-generated-bundle)
+
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download
 the toolchain. With no arguments or with `--help`, the executable prints usage.
 
