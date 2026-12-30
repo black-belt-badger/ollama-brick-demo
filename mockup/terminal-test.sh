@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 helper=mockup/node_modules/@black-belt-badger/tui-mockup-kit/test/tmux.sh
 if [[ ! -f $helper ]]; then echo 'Run bash mockup/setup.sh first.' >&2; exit 1; fi
 bash "$(dirname "$helper")/player-startup.sh"
+bash "$(dirname "$helper")/player-runtime.sh"
 source "$helper"
 terminal_test_init
 
@@ -74,10 +75,9 @@ wait_for_text 'Draft'
 
 play_cloud
 send_keys x
-wait_for_text 'Incomplete'
-wait_for_text 'HTTP 200'
+terminal_wait_for 'OFFLINE REPLAY' 'Incomplete' 'Hel' 'HTTP 200, then EOF. Usage unknown.' 'Tried 3/3'
 send_keys Enter
-wait_for_text 'Draft'
+terminal_wait_for 'OFFLINE REPLAY' 'Draft' 'Tried 3/3' 'No request yet.'
 send_keys Tab
 wait_for_text 'LOCAL ONLY'
 send_keys Enter

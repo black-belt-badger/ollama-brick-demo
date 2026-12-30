@@ -337,3 +337,15 @@ tests terminal eligibility, mode changes, first-frame failure and restoration.
 Run `bash ci/verify.sh`, `bash mockup/terminal-test.sh --generated` and
 `node mockup/brick-replay.mjs` after setup.
 [Shared startup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/bd2e66e9aafc9ada47c3aaccacbdcaab84e0d20a/README.md#startup-and-the-first-frame)
+
+### Incomplete replay and runtime exceptions
+
+A simulated connection drop leaves an Incomplete result on screen. The reply is still `Hel`, usage is unknown, and the checklist records the ending. Enter resets to Draft and preserves progress. Escape at Pause selects Stopped. Both are ordinary outcomes of the offline model. The replay scenarios own these assertions across the three routes.
+
+Exceptions escaping terminal input handling or rendering follow the kit’s
+fatal-error path. Its neutral tests check a diagnostic, exit status 1 and
+restoration after a successful frame and keypress. The local terminal suite
+runs the installed player fault tests. The native fault probe lives in the kit.
+Run `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-replay.mjs` after setup and build.
+[Shared runtime failure contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/4e5cdecd4ffa869c5d84ecc5e2e4207171f9672c/README.md#input-and-redraw-failures-after-startup)
