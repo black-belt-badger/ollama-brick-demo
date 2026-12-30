@@ -55,6 +55,13 @@ for (const [route, destination, tabs] of routes) {
         const grid = displayLines(project(s, ...size), true).join('\n');
         if (ending !== 'Complete') assert.doesNotMatch(grid, /Hello!|\$0\.001460/);
         if (route === 'Local') assert.doesNotMatch(grid, /Sample estimate/);
+        if (size[0] === 40 && ending === 'Incomplete') assert.match(grid, /No retry\./);
+        if (size[0] === 132 && ending === 'Complete') {
+          assert.match(grid, /1000 input, 400 cached, 10 output/);
+          assert.equal(/Account balance +unchecked/.test(grid), route !== 'Local');
+          assert.match(grid, /Replay charge +\$0/);
+          assert.match(grid, /- Connection lost/);
+        }
       }
       for (const ignored of ['x', 'escape', 'tab']) await press(s, ignored);
       assert.deepEqual(s.snapshot(), data);

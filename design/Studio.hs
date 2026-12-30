@@ -82,7 +82,7 @@ compact r p =
   where
     keys = keyHelp r p
     body = [text " ", text prompt, liveReply p, text (foreground (ink p) (bold (heading p)))] ++
-           map text (notes r p)
+           map text (notes r p) ++ [text "No retry." | Result Incomplete <- [p]]
 
 conversation :: Page m -> [String]
 conversation page =
@@ -103,9 +103,11 @@ inspector r p = map text ([bold "Simulated destination", hop r, " "] ++ details 
     label Incomplete = "Connection lost"
     details = case p of
       Result Complete ->
-        [bold "Final counters", show (input after) ++ " input, " ++ show (cached after) ++ " cached",
-         show (output after) ++ " output", if r == Local then "Energy cost unmeasured"
-          else "Estimated usage   " ++ price after, "Replay charge     $0"]
+        [bold "Final counters", show (input after) ++ " input, " ++ show (cached after) ++ " cached, " ++
+                                show (output after) ++ " output",
+         if r == Local then "Energy cost unmeasured"
+          else "Estimated usage   " ++ price after, "Replay charge     $0"] ++
+        ["Account balance   unchecked" | r /= Local]
       Result _ ->
         [bold "Missing final record", "Usage unknown", "No automatic retry",
          "No partial reply in the next prompt", "Replay charge     $0"]

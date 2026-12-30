@@ -400,10 +400,10 @@ states:
                 - {text: '127.0.0.1:11434 to Ollama Cloud'}
                 - {text: ' '}
                 - {text: '[bold]Final counters[/bold]'}
-                - {text: '1000 input, 400 cached'}
-                - {text: '10 output'}
+                - {text: '1000 input, 400 cached, 10 output'}
                 - {text: 'Estimated usage   $0.001460'}
                 - {text: 'Replay charge     $0'}
+                - {text: 'Account balance   unchecked'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
                 - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
@@ -638,6 +638,7 @@ states:
             - {text: '[fg:#ffcf80][bold]Incomplete[/bold][/fg]'}
             - {text: 'HTTP 200, then EOF. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
+            - {text: 'No retry.'}
         - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset', right: ''}
         - {type: bar, height: 1, left: ' [bold]q[/bold] quit', right: 'No network '}
   - name: LocalDraft
@@ -925,8 +926,7 @@ states:
                 - {text: 'On this machine, cloud disabled'}
                 - {text: ' '}
                 - {text: '[bold]Final counters[/bold]'}
-                - {text: '1000 input, 400 cached'}
-                - {text: '10 output'}
+                - {text: '1000 input, 400 cached, 10 output'}
                 - {text: 'Energy cost unmeasured'}
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
@@ -1163,6 +1163,7 @@ states:
             - {text: '[fg:#ffcf80][bold]Incomplete[/bold][/fg]'}
             - {text: 'HTTP 200, then EOF. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
+            - {text: 'No retry.'}
         - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset', right: ''}
         - {type: bar, height: 1, left: ' [bold]q[/bold] quit', right: 'No network '}
   - name: DirectDraft
@@ -1561,10 +1562,10 @@ states:
                 - {text: 'Direct to ollama.com/api/chat'}
                 - {text: ' '}
                 - {text: '[bold]Final counters[/bold]'}
-                - {text: '1000 input, 400 cached'}
-                - {text: '10 output'}
+                - {text: '1000 input, 400 cached, 10 output'}
                 - {text: 'Estimated usage   $0.001460'}
                 - {text: 'Replay charge     $0'}
+                - {text: 'Account balance   unchecked'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
                 - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
@@ -1799,5 +1800,6 @@ states:
             - {text: '[fg:#ffcf80][bold]Incomplete[/bold][/fg]'}
             - {text: 'HTTP 200, then EOF. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
+            - {text: 'No retry.'}
         - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset', right: ''}
         - {type: bar, height: 1, left: ' [bold]q[/bold] quit', right: 'No network '}
