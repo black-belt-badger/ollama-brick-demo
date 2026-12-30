@@ -21,6 +21,7 @@ extra-source-files:
   - mockup/package.json
   - mockup/package-lock.json
   - mockup/test.mjs
+  - mockup/brick-replay.mjs
   - mockup/check-shared.sh
   - mockup/terminal-test.sh
   - docs/player.md
@@ -47,14 +48,28 @@ extra-source-files:
   - ci/verify.sh
 executables:
   ollama-brick-demo:
-    source-dirs: app
+    source-dirs: [app, design]
+    other-modules: [Model, Interaction, Studio, Replay, ReplayApp]
     main: Main.hs
-    ghc-options: -Wall -Wcompat
+    ghc-options: -Wall -Wcompat -threaded
     dependencies:
       - base >= 4.20 && < 4.21
+      - brick >= 2.9 && < 2.10
+      - vty >= 6.4 && < 6.5
+      - tui-mockup-kit == 0.1.2.0
   ollama-brick-demo-generate:
     source-dirs: design
     main: Generate.hs
+    ghc-options: -Wall -Wcompat
+    dependencies:
+      - base >= 4.20 && < 4.21
+      - tui-mockup-kit == 0.1.2.0
+
+tests:
+  replay-routes:
+    source-dirs: [test, app, design]
+    main: Routes.hs
+    other-modules: [Model, Replay]
     ghc-options: -Wall -Wcompat
     dependencies:
       - base >= 4.20 && < 4.21

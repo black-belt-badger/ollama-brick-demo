@@ -7,6 +7,27 @@ Try a recorded conversation in your terminal. Choose how it ends and
 compare what the client can know in each case. The mockup runs offline
 with a fixed prompt. It needs no model, credentials or Ollama installation.
 
+## Run the Brick replay
+
+From the repository root:
+
+```sh
+stack build
+stack exec ollama-brick-demo -- --replay
+```
+
+You start on **Cloud via daemon**. Press **Tab** to select **Local only** or
+press it again for **Cloud direct**. Cloud routes show the destination and an
+estimate before you approve playback. Local playback starts immediately.
+All three routes use a fixed recording. Set `NO_COLOR=1` for monochrome.
+
+The [Haskell design](design/Model.hs) supplies each page’s keys, action
+destinations, reply fragments and sample prices. The [native session](app/Replay.hs)
+uses that design to advance, count attempts and remember distinct endings.
+The [Brick adapter](app/ReplayApp.hs) translates Vty keys and draws the
+conversation. The [generated mockup](docs/binding-manifest.md#pre-brick-baseline)
+remains the reference for what readers see and can do.
+
 ## Play all three endings
 
 ```sh
@@ -41,8 +62,7 @@ accepted. Try 132 × 20 for the inspector, 80 × 16 for a single column or
 [How the Haskell model drives the player](docs/player.md) explains the
 generated TUI Studio YAML and SCXML. The [fourth artifact](docs/binding-manifest.md)
 maps keys and live data to the right scene. Both demos now use the same
-JavaScript player. It runs independently of the
-Haskell starter. No Brick application has been implemented.
+JavaScript player. It runs independently of the native executable.
 
 [What can we share with EDGAR?](docs/shared-player.md) follows one key
 through both the Haskell description and the terminal driver. It records
@@ -67,21 +87,26 @@ SQLite recovery, event sourcing, CQRS and polyglot persistence.
 screens and eleven SCXML traces. This optional design check uses synthetic
 data. It runs separately from the starter and never calls Ollama.
 
-## Run the Haskell starter
+## Verify the native replay
 
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download
-the toolchain. The executable only prints a short introduction and usage.
+the toolchain. With no arguments or with `--help`, the executable prints usage.
 
 ```sh
-stack build
-stack exec ollama-brick-demo -- --help
-bash ci/verify.sh
+bash ci/verify.sh             # build, regenerate, check CLI, test native state, package
+bash mockup/setup.sh          # once for the reference player
+node mockup/brick-replay.mjs  # compare Brick with the generated player using tmux
+npm --prefix mockup test      # reference player and snapshot tests
+bash design/check.sh          # reproduce artifacts and test a key change in both implementations
 ```
 
-The check runs the installed executable from an empty directory, compares the
-default and help output, checks rejection of an unknown argument and builds
-a source distribution. Edit `package.yaml` and commit the regenerated Cabal
-file and Stack lock alongside it.
+The [pure tests](test/Routes.hs) check approval, reply, attempt count, ignored
+keys, reset and distinct progress for every route and ending. The
+[terminal comparison](mockup/brick-replay.mjs) sends the same keys to Brick
+and the generated player, then compares the visible text at 40×12, 80×16
+and 132×20. It allows each renderer to place its own borders and spacing.
+The stop is an acknowledged stop in a recording. The original study’s
+late-final-record race remains a separate test for any future live adapter.
 
 The [build and verification handoff](docs/player.md#build-and-verification-handoff) records which parts of this replay's build Common tooling should take over.
 

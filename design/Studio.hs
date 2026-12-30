@@ -1,5 +1,6 @@
 {-# LANGUAGE GADTs #-}
-module Studio (board, views) where
+module Studio (board, views, Size(..), viewport, heading, ink, compactNotes, infoLines, keyHelp, compactKeys,
+               inspectorDetails, endingLabel, speed, green, amber) where
 
 import Data.List (intercalate)
 import Text.Printf (printf)
@@ -46,8 +47,17 @@ notes _ (Result Incomplete) = ["HTTP 200, then EOF. Usage unknown.", "Partial re
 budget :: String
 budget = "~" ++ show (input before) ++ " input, up to " ++ show (output before) ++ " output"
 
-keyHelp :: Route -> Page m -> [String]
-keyHelp r p = [bold (keyName k) ++ " " ++ hint cmd | Bind k cmd <- bindings r p]
+compactNotes :: Route -> Page m -> [String]
+compactNotes r p = notes r p ++ ["No retry." | Result Incomplete <- [p]]
+
+keyHelp :: (String -> String) -> Route -> Page m -> [String]
+keyHelp style r p = [style (keyName k) ++ " " ++ hint cmd | Bind k cmd <- bindings r p]
+
+-- The design appends the global Quit binding last on every page.
+compactKeys :: [String] -> (String, String)
+compactKeys keys = case reverse keys of
+  quit:actions -> (intercalate "  " (reverse actions), quit)
+  [] -> ("", "")
 
 replyId, progressId :: String
 replyId = "response"
@@ -78,12 +88,12 @@ compact r p =
   , "        - type: pane", "          flex: 1", "          border: none"
   , "          padding: [0, 1]", "          content:" ] ++
   map ("            - " ++) body ++
-  [ "        - " ++ bar (intercalate "  " (init keys)) ""
-  , "        - " ++ bar (last keys) "No network " ]
+  [ "        - " ++ bar actions ""
+  , "        - " ++ bar quitKey "No network " ]
   where
-    keys = keyHelp r p
+    (actions, quitKey) = compactKeys (keyHelp bold r p)
     body = [text " ", text prompt, liveReply p, text (foreground (ink p) (bold (heading p)))] ++
-           map text (notes r p) ++ [text "No retry." | Result Incomplete <- [p]]
+           map text (compactNotes r p)
 
 conversation :: Page m -> [String]
 conversation page =
@@ -96,29 +106,35 @@ inspector :: Route -> Page m -> [String]
 inspector r p = map text ([bold "Simulated destination", hop r, " "] ++ details ++
     [" ", bold "Endings tried"]) ++ map check [minBound..maxBound]
   where
+    (title, body) = inspectorDetails r p
+    details = bold title : body
     check e = "{id: " ++ flag e ++ ", checked: " ++ quote yes ++
-              ", text: " ++ quote (if firstResult p == Just e then yes else "- " ++ label e) ++ "}"
-      where yes = foreground green ("+ " ++ label e)
-    label Complete = "Final record"
-    label Stopped = "Reader stop"
-    label Incomplete = "Connection lost"
-    details = case p of
-      Result Complete ->
-        [bold "Final counters", show (input after) ++ " input, " ++ show (cached after) ++ " cached, " ++
-                                show (output after) ++ " output",
-         if r == Local then "Energy cost unmeasured"
-          else "Estimated usage   " ++ price after, "Replay charge     $0"] ++
-        ["Account balance   unchecked" | r /= Local]
-      Result _ ->
-        [bold "Missing final record", "Usage unknown", "No automatic retry",
-         "No partial reply in the next prompt", "Replay charge     $0"]
-      Draft -> [bold "Practice run", "1. Pick a simulated route.", "2. Play the first fragment.",
-                "3. Choose how the stream ends.", "Reset to try another ending."]
-      Review -> [bold "Sample rates per million tokens", "Uncached input   " ++ perMillion uncachedRate,
-                 "Cached input     " ++ perMillion cachedRate, "Output           " ++ perMillion outputRate,
-                 "Assuming no cache hits"]
-      Pause -> [bold "Stream so far", "HTTP 200 received", "One fragment, no final record",
-                "Final usage pending", "Paused until you choose"]
+              ", text: " ++ quote (if firstResult p == Just e then yes else "- " ++ endingLabel e) ++ "}"
+      where yes = foreground green ("+ " ++ endingLabel e)
+
+endingLabel :: Ending -> String
+endingLabel Complete = "Final record"
+endingLabel Stopped = "Reader stop"
+endingLabel Incomplete = "Connection lost"
+
+inspectorDetails :: Route -> Page m -> (String, [String])
+inspectorDetails r p = case p of
+  Result Complete ->
+    ("Final counters", [show (input after) ++ " input, " ++ show (cached after) ++ " cached, " ++
+                            show (output after) ++ " output",
+     if r == Local then "Energy cost unmeasured"
+      else "Estimated usage   " ++ price after, "Replay charge     $0"] ++
+    ["Account balance   unchecked" | r /= Local])
+  Result _ ->
+    ("Missing final record", ["Usage unknown", "No automatic retry",
+     "No partial reply in the next prompt", "Replay charge     $0"])
+  Draft -> ("Practice run", ["1. Pick a simulated route.", "2. Play the first fragment.",
+            "3. Choose how the stream ends.", "Reset to try another ending."])
+  Review -> ("Sample rates per million tokens", ["Uncached input   " ++ perMillion uncachedRate,
+             "Cached input     " ++ perMillion cachedRate, "Output           " ++ perMillion outputRate,
+             "Assuming no cache hits"])
+  Pause -> ("Stream so far", ["HTTP 200 received", "One fragment, no final record",
+            "Final usage pending", "Paused until you choose"])
 
 full :: Bool -> Route -> Page m -> [String]
 full wide r p =
@@ -134,22 +150,32 @@ full wide r p =
   , "                  title: " ++ quote (" " ++ heading p ++ " ")
   , "                  padding: [0, 1]", "                  content:" ] ++
   map (("                    - " ++) . text) info ++ aside ++
-  ["        - " ++ progressBar p (intercalate "    " (keyHelp r p))]
+  ["        - " ++ progressBar p (intercalate "    " (keyHelp bold r p))]
   where
-    speedLine = [text (maybe "Generation speed unavailable" (\n -> show n ++ " tokens per second")
-                        completedTokensPerSecond) | wide, Result Complete <- [p]]
-    info = notes r p ++
-      [printf "%-20s %s" (show count ++ " " ++ label) (formatCharge amount)
-      | wide, Result Complete <- [p], r /= Local, (label, count, amount) <- usageCharges after]
+    speedLine = [text speed | wide, Result Complete <- [p]]
+    info = infoLines wide r p
     aside | not wide = []
           | otherwise =
             [ "            - type: pane", "              width: 48", "              border: single"
             , "              title: ' Replay inspector '", "              padding: [1, 2]"
             , "              content:" ] ++ map ("                - " ++) (inspector r p)
 
+speed :: String
+speed = maybe "Generation speed unavailable" (\n -> show n ++ " tokens per second") completedTokensPerSecond
+
+infoLines :: Bool -> Route -> Page m -> [String]
+infoLines wide r p = notes r p ++
+  [printf "%-20s %s" (show count ++ " " ++ label) (formatCharge amount)
+  | wide, Result Complete <- [p], r /= Local, (label, count, amount) <- usageCharges after]
+
 -- Both outputs use the same template names. The manifest tries the widest
 -- fitting template first. The Studio board puts the standard canvas first.
 data Size = Wide | Standard | Compact deriving Eq
+
+viewport :: Size -> (Int, Int)
+viewport Wide = (132, 20)
+viewport Standard = (80, 16)
+viewport Compact = (40, 12)
 
 viewName :: Route -> Page m -> Size -> String
 viewName r p size = sceneName r p ++ case size of
@@ -170,8 +196,9 @@ board = unlines $
   boardHeader "One reply, three endings" "tokyo-night" (Viewport 80 16) 3 48 ++
   concatMap variants scenes
   where
-    variants (Scene r p) = frame Standard 80 16 (full False r p) ++
-      frame Wide 132 20 (full True r p) ++ frame Compact 40 12 (compact r p)
+    variants (Scene r p) = frame Standard (full False r p) ++
+      frame Wide (full True r p) ++ frame Compact (compact r p)
       where
-        frame size cols rows body =
+        frame size body =
+          let (cols, rows) = viewport size in
           verticalFrame (viewName r p size) (Just (Viewport cols rows)) ++ body

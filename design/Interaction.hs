@@ -18,20 +18,10 @@ keyName = keyLabel . physical
 eventName (Letter c) = "letter_" ++ [c]
 eventName k = map toLower (keyName k)
 
-next :: Route -> Route
-next Direct = Daemon
-next r = succ r
-
 target :: Route -> Action m -> String
-target r action = case action of
-  Switch -> sceneName (next r) Draft
-  Inspect -> sceneName r Review
-  Back -> sceneName r Draft
-  StartLocal -> sceneName r Pause
-  Approve -> sceneName r Pause
-  End e -> sceneName r (Result e)
-  Reset -> sceneName r Draft
-  Quit -> "closed"
+target r cmd = case destination r cmd of
+  Nothing -> "closed"
+  Just (Scene route page) -> sceneName route page
 
 flag :: Ending -> String
 flag e = "tried" ++ show e

@@ -34,7 +34,22 @@ test('rebinding drop updates all Pause hints and the guide and reaches Incomplet
 });
 JS
 )
-echo 'PASS one key change updates help, layouts, bindings and behavior'
+cat > "$tmp/Rebind.hs" <<'HS'
+import Control.Monad (foldM)
+import Model
+import Replay
+import System.Exit (die)
+
+pageAfter keys = do
+  s <- foldM (flip press) initial keys
+  case scene s of Scene r p -> pure (sceneName r p)
+
+main = if map pageAfter [[Enter, Enter, Letter 'x'], [Enter, Enter, Letter 'z']] ==
+          [Just "DaemonPause", Just "DaemonIncomplete"]
+       then pure () else die "Brick handler ignored the rebound drop key"
+HS
+stack exec runghc -- -i"$tmp" -iapp "$tmp/Rebind.hs"
+echo 'PASS one key change updates the generated player and the native Brick handler'
 
 sed "s/Letter 'x'/Letter 'q'/" design/Model.hs > "$tmp/Model.hs"
 if generate "$tmp" 2>"$tmp/error"; then echo 'Accepted duplicate binding' >&2; exit 1; fi

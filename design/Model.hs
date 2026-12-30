@@ -131,3 +131,18 @@ hint (End Stopped) = "stop"
 hint (End Incomplete) = "drop"
 hint Reset = "reset"
 hint Quit = "quit"
+
+next :: Route -> Route
+next Direct = Daemon
+next r = succ r
+
+destination :: Route -> Action m -> Maybe Scene
+destination r action = case action of
+  Switch -> Just (Scene (next r) Draft)
+  Inspect -> Just (Scene r Review)
+  Back -> Just (Scene r Draft)
+  StartLocal -> Just (Scene r Pause)
+  Approve -> Just (Scene r Pause)
+  End e -> Just (Scene r (Result e))
+  Reset -> Just (Scene r Draft)
+  Quit -> Nothing

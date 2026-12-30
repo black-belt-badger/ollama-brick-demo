@@ -13,12 +13,13 @@ exe="$(stack path --local-install-root)/bin/ollama-brick-demo"
   "$exe" --help >help
   cmp intro help
   grep -Fx 'Ollama Brick demo' intro
-  grep -Fx 'Usage: ollama-brick-demo [--help]' help
+  grep -Fx 'Usage: ollama-brick-demo [--help | --replay]' help
   if "$exe" --invalid >out 2>err; then
     echo 'Unexpected success for an unknown argument' >&2
     exit 1
   fi
   test ! -s out
-  grep -Fx 'Usage: ollama-brick-demo [--help]' err
+  grep -Fx 'Usage: ollama-brick-demo [--help | --replay]' err
 )
+stack test
 stack sdist

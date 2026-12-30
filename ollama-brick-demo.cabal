@@ -31,6 +31,7 @@ extra-source-files:
     mockup/package.json
     mockup/package-lock.json
     mockup/test.mjs
+    mockup/brick-replay.mjs
     mockup/check-shared.sh
     mockup/terminal-test.sh
     docs/player.md
@@ -63,12 +64,20 @@ source-repository head
 executable ollama-brick-demo
   main-is: Main.hs
   other-modules:
-      Paths_ollama_brick_demo
+      Model
+      Interaction
+      Studio
+      Replay
+      ReplayApp
   hs-source-dirs:
       app
-  ghc-options: -Wall -Wcompat
+      design
+  ghc-options: -Wall -Wcompat -threaded
   build-depends:
       base ==4.20.*
+    , brick ==2.9.*
+    , tui-mockup-kit ==0.1.2.0
+    , vty ==6.4.*
   default-language: Haskell2010
 
 executable ollama-brick-demo-generate
@@ -80,6 +89,22 @@ executable ollama-brick-demo-generate
       Studio
       Paths_ollama_brick_demo
   hs-source-dirs:
+      design
+  ghc-options: -Wall -Wcompat
+  build-depends:
+      base ==4.20.*
+    , tui-mockup-kit ==0.1.2.0
+  default-language: Haskell2010
+
+test-suite replay-routes
+  type: exitcode-stdio-1.0
+  main-is: Routes.hs
+  other-modules:
+      Model
+      Replay
+  hs-source-dirs:
+      test
+      app
       design
   ghc-options: -Wall -Wcompat
   build-depends:
