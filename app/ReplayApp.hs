@@ -3,58 +3,32 @@ module ReplayApp (runReplay) where
 
 import Brick hiding (Result)
 import Brick.Widgets.Border (borderWithLabel)
-import Control.Monad (when)
-import Control.Monad.IO.Class (liftIO)
-import Data.List (find, intercalate)
+import Data.List (intercalate)
 import qualified Graphics.Vty as V
-import System.Environment (lookupEnv)
-import System.Exit (ExitCode(..), exitWith)
+import qualified TUI.Mockup.Brick as Terminal
 import Interaction (progress)
 import Model
 import Replay
 import qualified Studio as S
 
-data Screen = Screen { session :: Replay, bounds :: (Int, Int), interrupted :: Bool }
 type View = Widget ()
 
 runReplay :: IO ()
-runReplay = do
-  mono <- maybe False (not . null) <$> lookupEnv "NO_COLOR"
-  final <- defaultMain (app mono) (Screen initial (0,0) False)
-  when (interrupted final) (exitWith (ExitFailure 130))
-
-app :: Bool -> App Screen () ()
-app mono = App
-  { appDraw = \s -> [draw s]
-  , appChooseCursor = neverShowCursor
-  , appStartEvent = do
-      out <- V.outputIface <$> getVtyHandle
-      size <- liftIO $ V.displayBounds out
-      liftIO $ V.setMode out V.BracketedPaste True
-      modify (\s -> s { bounds = size })
-  , appHandleEvent = handle
-  , appAttrMap = const $ if mono then attrMap V.defAttr [] else
-      attrMap (fg (rgb 192 202 245) `V.withBackColor` rgb 26 27 38)
-        [(attrName "accent", fg (rgb 122 162 247)), (attrName S.green, fg (rgb 158 206 106)),
-         (attrName S.amber, fg (rgb 255 207 128))]
-  }
+runReplay = Terminal.runTerminal terminal initial
   where
-    rgb :: Int -> Int -> Int -> V.Color
-    rgb = V.rgbColor
+    terminal = Terminal.Terminal
+      { Terminal.minimumSize = S.viewport S.Compact
+      , Terminal.colors = Terminal.tokyoNight
+          [(attrName "accent", fg (Terminal.rgb 122 162 247)),
+           (attrName S.green, fg (Terminal.rgb 158 206 106)),
+           (attrName S.amber, fg (Terminal.rgb 255 207 128))]
+      , Terminal.drawScreen = draw
+      , Terminal.onInput = handle
+      }
 
-layout :: (Int, Int) -> Maybe S.Size
-layout (width, height) = find fits [S.Wide, S.Standard, S.Compact]
-  where fits size = let (w,h) = S.viewport size in width >= w && height >= h
-
-handle :: BrickEvent () () -> EventM () Screen ()
-handle event = do
-  s <- get
-  case event of
-    VtyEvent (V.EvResize w h) -> put s { bounds = (w,h) }
-    VtyEvent (V.EvKey (V.KChar 'c') [V.MCtrl]) -> put s { interrupted = True } >> halt
-    VtyEvent (V.EvKey k []) | Just _ <- layout (bounds s), Just key <- physical k ->
-      maybe halt (\nextSession -> put s { session = nextSession }) (press key (session s))
-    _ -> pure () -- Includes bracketed paste, modifiers and input below the minimum.
+handle :: Terminal.Input -> Replay -> Maybe Replay
+handle (Terminal.KeyPress k) s = maybe (Just s) (\key -> press key s) (physical k)
+handle (Terminal.Paste _) s = Just s
 
 physical :: V.Key -> Maybe Key
 physical V.KEnter = Just Enter
@@ -63,11 +37,13 @@ physical (V.KChar '\t') = Just Tab
 physical (V.KChar c) = Just (Letter c)
 physical _ = Nothing
 
-draw :: Screen -> View
-draw s = case (layout (bounds s), scene replay) of
-  (Nothing, _) -> str "Resize to 40x12\nCtrl+C exits"
-  (Just size, Scene r p) -> drawPage size replay r p
-  where replay = session s
+draw :: (Int, Int) -> Replay -> View
+draw bounds replay = case scene replay of
+  Scene r p -> drawPage size replay r p
+  where
+    size | Terminal.fits bounds (S.viewport S.Wide) = S.Wide
+         | Terminal.fits bounds (S.viewport S.Standard) = S.Standard
+         | otherwise = S.Compact
 
 drawPage :: S.Size -> Replay -> Route -> Page m -> View
 drawPage size replay r p = case size of
