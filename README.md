@@ -36,6 +36,10 @@ accepted. Try 132 × 20 for the inspector, 80 × 16 for a single column or
 generated TUI Studio YAML and SCXML. The player runs independently of the
 Haskell starter. No Brick application has been implemented.
 
+[What can we share with EDGAR?](docs/shared-player.md) follows one key
+through both the Haskell description and the terminal driver. It records
+the measured extraction and the checks a replacement must pass.
+
 Use the [existing workflow CLI](https://github.com/black-belt-badger/ollama-demo)
 for the current release. This project has no scheduled release.
 
