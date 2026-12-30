@@ -2,6 +2,7 @@
 module Studio (board, views) where
 
 import Data.List (intercalate)
+import Text.Printf (printf)
 import TUI.Mockup.Manifest (View(..), Slot(..))
 import TUI.Mockup.Studio (Viewport(..), boardHeader, verticalFrame, foreground, quote, text)
 import qualified TUI.Mockup.Studio as YAML
@@ -127,7 +128,7 @@ full wide r p =
   , "            - type: vertical", "              flex: 1", "              children:"
   , "                - type: pane", "                  flex: 1", "                  border: none"
   , "                  padding: [1, 2]", "                  content:" ] ++
-  map ("                    - " ++) (conversation p) ++
+  map ("                    - " ++) (conversation p ++ speedLine) ++
   [ "                - type: pane", "                  height: " ++ show (2 + length info)
   , "                  border: single", "                  border_style: " ++ quote ("fg:" ++ ink p)
   , "                  title: " ++ quote (" " ++ heading p ++ " ")
@@ -135,7 +136,11 @@ full wide r p =
   map (("                    - " ++) . text) info ++ aside ++
   ["        - " ++ progressBar p (intercalate "    " (keyHelp r p))]
   where
-    info = notes r p
+    speedLine = [text (maybe "Generation speed unavailable" (\n -> show n ++ " tokens per second")
+                        completedTokensPerSecond) | wide, Result Complete <- [p]]
+    info = notes r p ++
+      [printf "%-20s %s" (show count ++ " " ++ label) (formatCharge amount)
+      | wide, Result Complete <- [p], r /= Local, (label, count, amount) <- usageCharges after]
     aside | not wide = []
           | otherwise =
             [ "            - type: pane", "              width: 48", "              border: single"

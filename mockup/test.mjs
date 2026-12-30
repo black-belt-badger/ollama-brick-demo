@@ -53,14 +53,25 @@ for (const [route, destination, tabs] of routes) {
       inspect(s, route + ending, destination, evidence, cost, reply, 'Tried 1/3', 'Enter reset');
       for (const size of sizes) {
         const grid = displayLines(project(s, ...size), true).join('\n');
+        const wideComplete = size[0] === 132 && ending === 'Complete';
+        assert.equal(grid.includes('50 tokens per second'), wideComplete);
+        if (wideComplete && route !== 'Local') {
+          assert.match(grid, /600 uncached input +\$0\.001200/);
+          assert.match(grid, /400 cached input +\$0\.000200/);
+          assert.match(grid, /10 output +\$0\.000060/);
+        } else {
+          assert.doesNotMatch(grid, /\$0\.(001200|000200|000060)/);
+        }
         if (ending !== 'Complete') assert.doesNotMatch(grid, /Hello!|\$0\.001460/);
         if (route === 'Local') assert.doesNotMatch(grid, /Sample estimate/);
         if (size[0] === 40 && ending === 'Incomplete') assert.match(grid, /No retry\./);
-        if (size[0] === 132 && ending === 'Complete') {
+        if (wideComplete) {
           assert.match(grid, /1000 input, 400 cached, 10 output/);
           assert.equal(/Account balance +unchecked/.test(grid), route !== 'Local');
           assert.match(grid, /Replay charge +\$0/);
-          assert.match(grid, /- Connection lost/);
+          for (const label of ['+ Final record', '- Reader stop', '- Connection lost']) {
+            assert.ok(grid.includes(label), label);
+          }
         }
       }
       for (const ignored of ['x', 'escape', 'tab']) await press(s, ignored);

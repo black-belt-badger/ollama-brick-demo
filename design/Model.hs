@@ -17,6 +17,15 @@ before, after :: Usage
 before = Usage 1000 0 50
 after  = Usage 1000 400 10
 
+-- Output generation took 200 ms in the recorded completion fixture.
+generationDurationNs :: Integer
+generationDurationNs = 200000000
+
+completedTokensPerSecond :: Maybe Integer
+completedTokensPerSecond
+  | generationDurationNs <= 0 = Nothing
+  | otherwise = Just (output after * 1000000000 `div` generationDurationNs)
+
 -- Fictional prices in half-microdollars per token. Keep exact arithmetic.
 uncachedRate, cachedRate, outputRate :: Integer
 uncachedRate = 4
@@ -26,15 +35,24 @@ outputRate = 12
 perMillion :: Integer -> String
 perMillion rate = "$" ++ show (rate `div` 2) ++ if odd rate then ".50" else ".00"
 
-price :: Usage -> String
-price (Usage i c o)
+-- Each entry carries the token class, token count and charge in half-microdollars.
+usageCharges :: Usage -> [(String, Integer, Integer)]
+usageCharges (Usage i c o)
   | minimum [i - c, c, o] < 0 = error "Invalid token counts"
-  | otherwise = "$" ++ show dollars ++ "." ++ replicate (6 - length digits) '0' ++
-                digits ++ if odd halves then "5" else ""
+  | otherwise = [charge "uncached input" (i - c) uncachedRate,
+                 charge "cached input" c cachedRate, charge "output" o outputRate]
   where
-    halves = (i - c) * uncachedRate + c * cachedRate + o * outputRate
+    charge label count rate = (label, count, count * rate)
+
+formatCharge :: Integer -> String
+formatCharge halves = "$" ++ show dollars ++ "." ++ replicate (6 - length digits) '0' ++
+                      digits ++ if odd halves then "5" else ""
+  where
     (dollars, rest) = (halves `div` 2) `divMod` 1000000
     digits = show rest
+
+price :: Usage -> String
+price usage = formatCharge (sum [amount | (_, _, amount) <- usageCharges usage])
 
 routeName, hop :: Route -> String
 routeName Daemon = "CLOUD via daemon"

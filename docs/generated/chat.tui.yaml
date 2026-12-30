@@ -381,8 +381,9 @@ states:
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
                     - {id: response, text: 'Hello!'}
+                    - {text: '50 tokens per second'}
                 - type: pane
-                  height: 4
+                  height: 7
                   border: single
                   border_style: 'fg:#9ece6a'
                   title: ' Complete '
@@ -390,6 +391,9 @@ states:
                   content:
                     - {text: 'Final record received exactly once.'}
                     - {text: 'Sample estimate  $0.001460'}
+                    - {text: '600 uncached input   $0.001200'}
+                    - {text: '400 cached input     $0.000200'}
+                    - {text: '10 output            $0.000060'}
             - type: pane
               width: 48
               border: single
@@ -907,6 +911,7 @@ states:
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
                     - {id: response, text: 'Hello!'}
+                    - {text: '50 tokens per second'}
                 - type: pane
                   height: 4
                   border: single
@@ -1543,8 +1548,9 @@ states:
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
                     - {id: response, text: 'Hello!'}
+                    - {text: '50 tokens per second'}
                 - type: pane
-                  height: 4
+                  height: 7
                   border: single
                   border_style: 'fg:#9ece6a'
                   title: ' Complete '
@@ -1552,6 +1558,9 @@ states:
                   content:
                     - {text: 'Final record received exactly once.'}
                     - {text: 'Sample estimate  $0.001460'}
+                    - {text: '600 uncached input   $0.001200'}
+                    - {text: '400 cached input     $0.000200'}
+                    - {text: '10 output            $0.000060'}
             - type: pane
               width: 48
               border: single

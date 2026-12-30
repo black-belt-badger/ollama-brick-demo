@@ -47,6 +47,11 @@ paste_text 'q'
 send_keys Enter
 wait_for_text 'Hello!'
 wait_for_text '$0.001460'
+wait_for_text '50 tokens per second'
+wait_for_text '$0.001200'
+wait_for_text '$0.000200'
+wait_for_text '$0.000060'
+wait_for_text '- Connection lost'
 send_keys Enter
 wait_for_text 'Draft'
 
