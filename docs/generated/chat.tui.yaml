@@ -36,7 +36,7 @@ states:
                   content:
                     - {text: '127.0.0.1:11434 to Ollama Cloud'}
                     - {text: 'Fixed prompt. No request yet.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DaemonDraftWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -85,16 +85,16 @@ states:
                 - {text: 'Reset to try another ending.'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DaemonDraftCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -103,7 +103,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: ''}
+            - {id: response, text: ''}
             - {text: '[fg:accent][bold]Draft[/bold][/fg]'}
             - {text: '127.0.0.1:11434 to Ollama Cloud'}
             - {text: 'Fixed prompt. No request yet.'}
@@ -143,7 +143,7 @@ states:
                     - {text: '1 system message + draft, 0 turns'}
                     - {text: '~1000 input, up to 50 output'}
                     - {text: 'Sample estimate  $0.002300'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DaemonReviewWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -194,16 +194,16 @@ states:
                 - {text: 'Assuming no cache hits'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DaemonReviewCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -212,7 +212,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: ''}
+            - {id: response, text: ''}
             - {text: '[fg:#ffcf80][bold]Review cloud replay[/bold][/fg]'}
             - {text: '127.0.0.1:11434 to Ollama Cloud'}
             - {text: '1 system message + draft, 0 turns'}
@@ -242,7 +242,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -252,7 +252,7 @@ states:
                   content:
                     - {text: 'Finish adds the final record.'}
                     - {text: 'Stop reading or drop the connection.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DaemonPauseWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -275,7 +275,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -301,16 +301,16 @@ states:
                 - {text: 'Paused until you choose'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DaemonPauseCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -319,7 +319,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:accent][bold]Choose an ending[/bold][/fg]'}
             - {text: 'Finish adds the final record.'}
             - {text: 'Stop reading or drop the connection.'}
@@ -347,7 +347,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hello!'}
+                    - {id: response, text: 'Hello!'}
                 - type: pane
                   height: 4
                   border: single
@@ -357,7 +357,7 @@ states:
                   content:
                     - {text: 'Final record received exactly once.'}
                     - {text: 'Sample estimate  $0.001460'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DaemonCompleteWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -380,7 +380,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hello!'}
+                    - {id: response, text: 'Hello!'}
                 - type: pane
                   height: 4
                   border: single
@@ -406,16 +406,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DaemonCompleteCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -424,7 +424,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hello!'}
+            - {id: response, text: 'Hello!'}
             - {text: '[fg:#9ece6a][bold]Complete[/bold][/fg]'}
             - {text: 'Final record received exactly once.'}
             - {text: 'Sample estimate  $0.001460'}
@@ -452,7 +452,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -462,7 +462,7 @@ states:
                   content:
                     - {text: 'Reader stopped. Usage unknown.'}
                     - {text: 'Partial reply outside context.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DaemonStoppedWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -485,7 +485,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -511,16 +511,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '[fg:#9ece6a]+ Reader stop[/fg]'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '[fg:#9ece6a]+ Reader stop[/fg]'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DaemonStoppedCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -529,7 +529,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:#ffcf80][bold]Stopped by you[/bold][/fg]'}
             - {text: 'Reader stopped. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
@@ -557,7 +557,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -567,7 +567,7 @@ states:
                   content:
                     - {text: 'HTTP 200, then EOF. Usage unknown.'}
                     - {text: 'Partial reply outside context.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DaemonIncompleteWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -590,7 +590,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -616,16 +616,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '[fg:#9ece6a]+ Connection lost[/fg]'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '[fg:#9ece6a]+ Connection lost[/fg]'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DaemonIncompleteCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -634,7 +634,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:#ffcf80][bold]Incomplete[/bold][/fg]'}
             - {text: 'HTTP 200, then EOF. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
@@ -672,7 +672,7 @@ states:
                   content:
                     - {text: 'On this machine, cloud disabled'}
                     - {text: 'Fixed prompt. No request yet.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play    [bold]Tab[/bold] route    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play    [bold]Tab[/bold] route    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: LocalDraftWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -721,16 +721,16 @@ states:
                 - {text: 'Reset to try another ending.'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play    [bold]Tab[/bold] route    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play    [bold]Tab[/bold] route    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: LocalDraftCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#9ece6a][bold]LOCAL ONLY[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -739,7 +739,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: ''}
+            - {id: response, text: ''}
             - {text: '[fg:accent][bold]Draft[/bold][/fg]'}
             - {text: 'On this machine, cloud disabled'}
             - {text: 'Fixed prompt. No request yet.'}
@@ -767,7 +767,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -777,7 +777,7 @@ states:
                   content:
                     - {text: 'Finish adds the final record.'}
                     - {text: 'Stop reading or drop the connection.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: LocalPauseWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -800,7 +800,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -826,16 +826,16 @@ states:
                 - {text: 'Paused until you choose'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: LocalPauseCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#9ece6a][bold]LOCAL ONLY[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -844,7 +844,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:accent][bold]Choose an ending[/bold][/fg]'}
             - {text: 'Finish adds the final record.'}
             - {text: 'Stop reading or drop the connection.'}
@@ -872,7 +872,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hello!'}
+                    - {id: response, text: 'Hello!'}
                 - type: pane
                   height: 4
                   border: single
@@ -882,7 +882,7 @@ states:
                   content:
                     - {text: 'Final record received exactly once.'}
                     - {text: 'Local energy cost unmeasured.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: LocalCompleteWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -905,7 +905,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hello!'}
+                    - {id: response, text: 'Hello!'}
                 - type: pane
                   height: 4
                   border: single
@@ -931,16 +931,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: LocalCompleteCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#9ece6a][bold]LOCAL ONLY[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -949,7 +949,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hello!'}
+            - {id: response, text: 'Hello!'}
             - {text: '[fg:#9ece6a][bold]Complete[/bold][/fg]'}
             - {text: 'Final record received exactly once.'}
             - {text: 'Local energy cost unmeasured.'}
@@ -977,7 +977,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -987,7 +987,7 @@ states:
                   content:
                     - {text: 'Reader stopped. Usage unknown.'}
                     - {text: 'Partial reply outside context.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: LocalStoppedWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1010,7 +1010,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1036,16 +1036,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '[fg:#9ece6a]+ Reader stop[/fg]'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '[fg:#9ece6a]+ Reader stop[/fg]'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: LocalStoppedCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#9ece6a][bold]LOCAL ONLY[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1054,7 +1054,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:#ffcf80][bold]Stopped by you[/bold][/fg]'}
             - {text: 'Reader stopped. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
@@ -1082,7 +1082,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1092,7 +1092,7 @@ states:
                   content:
                     - {text: 'HTTP 200, then EOF. Usage unknown.'}
                     - {text: 'Partial reply outside context.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: LocalIncompleteWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1115,7 +1115,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1141,16 +1141,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '[fg:#9ece6a]+ Connection lost[/fg]'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '[fg:#9ece6a]+ Connection lost[/fg]'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: LocalIncompleteCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#9ece6a][bold]LOCAL ONLY[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1159,7 +1159,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:#ffcf80][bold]Incomplete[/bold][/fg]'}
             - {text: 'HTTP 200, then EOF. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
@@ -1197,7 +1197,7 @@ states:
                   content:
                     - {text: 'Direct to ollama.com/api/chat'}
                     - {text: 'Fixed prompt. No request yet.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DirectDraftWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1246,16 +1246,16 @@ states:
                 - {text: 'Reset to try another ending.'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] review    [bold]Tab[/bold] route    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DirectDraftCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD direct[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1264,7 +1264,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: ''}
+            - {id: response, text: ''}
             - {text: '[fg:accent][bold]Draft[/bold][/fg]'}
             - {text: 'Direct to ollama.com/api/chat'}
             - {text: 'Fixed prompt. No request yet.'}
@@ -1304,7 +1304,7 @@ states:
                     - {text: '1 system message + draft, 0 turns'}
                     - {text: '~1000 input, up to 50 output'}
                     - {text: 'Sample estimate  $0.002300'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DirectReviewWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1355,16 +1355,16 @@ states:
                 - {text: 'Assuming no cache hits'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] play once    [bold]Esc[/bold] back    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DirectReviewCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD direct[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1373,7 +1373,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: ''}
+            - {id: response, text: ''}
             - {text: '[fg:#ffcf80][bold]Review cloud replay[/bold][/fg]'}
             - {text: 'Direct to ollama.com/api/chat'}
             - {text: '1 system message + draft, 0 turns'}
@@ -1403,7 +1403,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1413,7 +1413,7 @@ states:
                   content:
                     - {text: 'Finish adds the final record.'}
                     - {text: 'Stop reading or drop the connection.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DirectPauseWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1436,7 +1436,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1462,16 +1462,16 @@ states:
                 - {text: 'Paused until you choose'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 0/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] finish    [bold]Esc[/bold] stop    [bold]x[/bold] drop    [bold]q[/bold] quit', id: counter, right: 'Tried 0/3 '}
   - name: DirectPauseCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 0/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 0/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD direct[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1480,7 +1480,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:accent][bold]Choose an ending[/bold][/fg]'}
             - {text: 'Finish adds the final record.'}
             - {text: 'Stop reading or drop the connection.'}
@@ -1508,7 +1508,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hello!'}
+                    - {id: response, text: 'Hello!'}
                 - type: pane
                   height: 4
                   border: single
@@ -1518,7 +1518,7 @@ states:
                   content:
                     - {text: 'Final record received exactly once.'}
                     - {text: 'Sample estimate  $0.001460'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DirectCompleteWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1541,7 +1541,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hello!'}
+                    - {id: response, text: 'Hello!'}
                 - type: pane
                   height: 4
                   border: single
@@ -1567,16 +1567,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '[fg:#9ece6a]+ Final record[/fg]'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DirectCompleteCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD direct[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1585,7 +1585,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hello!'}
+            - {id: response, text: 'Hello!'}
             - {text: '[fg:#9ece6a][bold]Complete[/bold][/fg]'}
             - {text: 'Final record received exactly once.'}
             - {text: 'Sample estimate  $0.001460'}
@@ -1613,7 +1613,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1623,7 +1623,7 @@ states:
                   content:
                     - {text: 'Reader stopped. Usage unknown.'}
                     - {text: 'Partial reply outside context.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DirectStoppedWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1646,7 +1646,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1672,16 +1672,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '[fg:#9ece6a]+ Reader stop[/fg]'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '[fg:#9ece6a]+ Reader stop[/fg]'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '- Connection lost'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DirectStoppedCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD direct[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1690,7 +1690,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:#ffcf80][bold]Stopped by you[/bold][/fg]'}
             - {text: 'Reader stopped. Usage unknown.'}
             - {text: 'Partial reply outside context.'}
@@ -1718,7 +1718,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1728,7 +1728,7 @@ states:
                   content:
                     - {text: 'HTTP 200, then EOF. Usage unknown.'}
                     - {text: 'Partial reply outside context.'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DirectIncompleteWide
     viewport: {cols: 132, rows: 20}
     layout:
@@ -1751,7 +1751,7 @@ states:
                     - {text: 'Greet me in one word.'}
                     - {text: ' '}
                     - {text: '[fg:#9ece6a][bold]ASSISTANT[/bold][/fg]'}
-                    - {bindText: reply, text: 'Hel'}
+                    - {id: response, text: 'Hel'}
                 - type: pane
                   height: 4
                   border: single
@@ -1777,16 +1777,16 @@ states:
                 - {text: 'Replay charge     $0'}
                 - {text: ' '}
                 - {text: '[bold]Endings tried[/bold]'}
-                - {flag: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
-                - {flag: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
-                - {flag: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '[fg:#9ece6a]+ Connection lost[/fg]'}
-        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', bindRight: progress, right: 'Tried 1/3 '}
+                - {id: triedComplete, checked: '[fg:#9ece6a]+ Final record[/fg]', text: '- Final record'}
+                - {id: triedStopped, checked: '[fg:#9ece6a]+ Reader stop[/fg]', text: '- Reader stop'}
+                - {id: triedIncomplete, checked: '[fg:#9ece6a]+ Connection lost[/fg]', text: '[fg:#9ece6a]+ Connection lost[/fg]'}
+        - {type: bar, height: 1, left: ' [bold]Enter[/bold] reset    [bold]q[/bold] quit', id: counter, right: 'Tried 1/3 '}
   - name: DirectIncompleteCompact
     viewport: {cols: 40, rows: 12}
     layout:
       type: vertical
       children:
-        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', bindRight: progress, right: 'Tried 1/3 '}
+        - {type: bar, height: 1, left: ' [bold]OFFLINE REPLAY[/bold]', id: counter, right: 'Tried 1/3 '}
         - {type: bar, height: 1, left: ' [fg:#ffcf80][bold]CLOUD direct[/bold][/fg]', right: 'Temporary '}
         - type: pane
           flex: 1
@@ -1795,7 +1795,7 @@ states:
           content:
             - {text: ' '}
             - {text: 'Greet me in one word.'}
-            - {bindText: reply, text: 'Hel'}
+            - {id: response, text: 'Hel'}
             - {text: '[fg:#ffcf80][bold]Incomplete[/bold][/fg]'}
             - {text: 'HTTP 200, then EOF. Usage unknown.'}
             - {text: 'Partial reply outside context.'}

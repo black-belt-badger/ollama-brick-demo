@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { compileDocument } from './.studio/dist/index.js';
-import { start, press, project, displayLines } from './preview.mjs';
+import { loadPlayer, displayLines } from './preview.mjs';
+
+const { start, press, project } = await loadPlayer(fileURLToPath(new URL('../docs/generated/bindings.json', import.meta.url)));
 
 const board = readFileSync(new URL('../docs/generated/chat.tui.yaml', import.meta.url), 'utf8');
 const screens = new Map(compileDocument(board).screens.map(s => [s.name, s]));
@@ -14,7 +17,7 @@ const routes = [
 ];
 const endings = [
   ['enter', 'Complete', 'Hello!', 'Final record received exactly once.'],
-  ['esc', 'Stopped', 'Hel', 'Stopped by you'],
+  ['escape', 'Stopped', 'Hel', 'Stopped by you'],
   ['x', 'Incomplete', 'Hel', 'HTTP 200, then EOF.'],
 ];
 
@@ -60,7 +63,7 @@ for (const [route, destination, tabs] of routes) {
         if (ending !== 'Complete') assert.doesNotMatch(grid, /Hello!|\$0\.001460/);
         if (route === 'Local') assert.doesNotMatch(grid, /Sample estimate/);
       }
-      for (const ignored of ['x', 'esc', 'tab']) await press(s, ignored);
+      for (const ignored of ['x', 'escape', 'tab']) await press(s, ignored);
       assert.deepEqual(s.snapshot(), data);
       await press(s, 'enter');
       assert.equal(s.snapshot().reply, '');
@@ -83,7 +86,7 @@ test('back, ignored input and resizing preserve the session', async t => {
     assert.equal(project(s, width, height)?.name ?? null, expected === null ? null : 'DaemonReview' + expected);
   }
   assert.deepEqual(s.snapshot(), before);
-  await press(s, 'esc');
+  await press(s, 'escape');
   inspect(s, 'DaemonDraft', 'Tried 0/3', 'No request yet.');
   assert.equal(s.snapshot().attempts, 0);
 });
@@ -92,7 +95,7 @@ test('one session can try all endings, repeat one and keep distinct progress', a
   const s = await start();
   t.after(() => s.dispose());
   let attempts = 0;
-  for (const [key, n] of [['x', 1], ['x', 1], ['esc', 2], ['enter', 3]]) {
+  for (const [key, n] of [['x', 1], ['x', 1], ['escape', 2], ['enter', 3]]) {
     for (const event of ['enter', 'enter', key]) await press(s, event);
     assert.equal(s.snapshot().attempts, ++attempts);
     for (const size of sizes) {

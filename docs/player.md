@@ -21,6 +21,7 @@ The route and page together identify a scene.
 | [Studio.hs](../design/Studio.hs) and the model | [TUI Studio YAML](generated/chat.tui.yaml) | TUI Studio paints the selected layout and its key hints. |
 | [Interaction.hs](../design/Interaction.hs) and the model | [SCXML](generated/chat.scxml) | The interpreter owns the active scene, reply, attempts and endings tried. |
 | The same bindings and hints | [Key guide](generated/guide.md) | `./play --help` works before installation. |
+| [Bindings.hs](../design/Bindings.hs) and [Manifest.hs](../design/Manifest.hs) | [Binding manifest](generated/bindings.json) | The common player maps keys, chooses a view and fills its slots. |
 
 Seventeen reachable scenes each have three layouts. Local play skips the
 review screen. A player key is decoded once and offered to the active
@@ -28,12 +29,12 @@ chart. Only the chart changes the route, accepts a transition, appends the
 terminal fragment or increments the attempt count. The three completion
 flags count distinct endings even when a reader repeats the same case.
 
-[The adapter](../mockup/preview.mjs) selects the largest layout that fits
-and fills the YAML's `bindText`, `bindRight` and `flag` annotations from the
-SCXML snapshot. These annotations are specific to this experiment. Plain
-Studio shows the corresponding first-visit examples without a player.
-[The terminal driver](../mockup/terminal.mjs) handles key decoding, ignores
-bracketed paste, coalesces redraws and restores terminal settings on exit.
+[The shared player](../mockup/preview.mjs) selects the first fitting layout in
+[manifest order](binding-manifest.md). It fills the reply, progress and
+checklist at named YAML nodes from the SCXML snapshot. Plain Studio
+shows the corresponding first-visit examples without a player.
+[The terminal driver](../mockup/terminal.mjs) handles key decoding, applies
+the replay's paste policy, coalesces redraws and restores terminal settings on exit.
 Below 40 × 12 input is suspended except for Ctrl+C.
 
 ## Try it as a reader
@@ -74,9 +75,9 @@ bash mockup/terminal-test.sh
 bash mockup/terminal-test.sh --mono
 ```
 
-The first command overwrites three generated text files. The check regenerates
+The first command overwrites four generated text files. The check regenerates
 in a private directory, rebinds drop to `z` and verifies the live chart,
-guide and all pause layouts. It also checks duplicate bindings and a deliberate
+bindings, guide and all pause layouts. It also checks duplicate bindings and a deliberate
 type error. The Node tests compare the rendered cells to the Studio snapshots
 and exercise all nine route and outcome combinations. The final two commands
 use private tmux sockets for real terminal input, resize, paste and exit checks.

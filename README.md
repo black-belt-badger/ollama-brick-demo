@@ -9,6 +9,9 @@ with a fixed prompt. It needs no model, credentials or Ollama installation.
 ```sh
 bash mockup/setup.sh    # once per checkout, needs Git, Node.js 22.12+, npm and network
 ./play                 # Haskell-generated screens and behavior
+./play --check         # validate all scenes without opening a terminal
+# If both checkouts are siblings, the same installation can play EDGAR
+./play --manifest ../sec-edgar-brick-demo/docs/generated/bindings.json
 ```
 
 Press **Enter twice** to review and start the default cloud simulation.
@@ -33,7 +36,9 @@ accepted. Try 132 × 20 for the inspector, 80 × 16 for a single column or
 40 × 12 for a compact view. Resize at any time. Ctrl+C always exits.
 
 [How the Haskell model drives the player](docs/player.md) explains the
-generated TUI Studio YAML and SCXML. The player runs independently of the
+generated TUI Studio YAML and SCXML. The [fourth artifact](docs/binding-manifest.md)
+maps keys and live data to the right scene. Both demos now use the same
+JavaScript player. It runs independently of the
 Haskell starter. No Brick application has been implemented.
 
 [What can we share with EDGAR?](docs/shared-player.md) follows one key

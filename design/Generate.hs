@@ -6,6 +6,7 @@ import Data.Char (isAsciiLower, isAscii, isPrint)
 import Data.List (nub)
 import System.Environment (getArgs)
 import System.Exit (die)
+import Bindings (bindingsJSON)
 import Interaction (chart, eventName, manual)
 import Model
 import Studio (board)
@@ -35,3 +36,4 @@ main = do
   writeFile (out ++ "chat.tui.yaml") board
   writeFile (out ++ "chat.scxml") chart
   writeFile (out ++ "guide.md") manual
+  writeFile (out ++ "bindings.json") bindingsJSON

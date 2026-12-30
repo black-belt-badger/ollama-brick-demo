@@ -1,9 +1,18 @@
 import { emitKeypressEvents } from 'node:readline';
 import { stdin, stdout } from 'node:process';
-import { start, press, project, fitsPreview, displayLines } from './preview.mjs';
+import { loadPlayer, displayLines } from './preview.mjs';
 
-const mono = process.argv.includes('--mono') || Boolean(process.env.NO_COLOR);
-
+const [file, ...flags] = process.argv.slice(2);
+const mono = flags.includes('--mono') || Boolean(process.env.NO_COLOR);
+const player = await loadPlayer(file).catch(error => {
+  console.error(file + ': ' + error.message);
+  process.exit(1);
+});
+const { start, press, project, minimum, fitsPreview } = player;
+if (flags.includes('--check')) {
+  console.log('OK ' + file + ' (' + player.sceneCount + ' scenes, minimum ' + minimum.cols + 'x' + minimum.rows + ')');
+  process.exit(0);
+}
 if (!stdin.isTTY || !stdout.isTTY || process.env.TERM === 'dumb') {
   console.error('Open ./play in an interactive terminal with ANSI support.');
   process.exit(1);
@@ -39,7 +48,7 @@ function draw(clear = false) {
     const { columns, rows } = stdout;
     const screen = project(session, columns, rows);
     const lines = screen ? displayLines(screen, mono) :
-      ['Resize to 40x12', 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
+      ['Resize to ' + minimum.cols + 'x' + minimum.rows, 'Ctrl+C exits'].slice(0, rows).map(line => line.slice(0, columns));
     const top = 1 + Math.floor((rows - lines.length) / 2);
     const left = screen ? 1 + Math.floor((columns - screen.viewport.cols) / 2) : 1;
     const frame = lines.map((line, i) => '\x1b[' + (top + i) + ';' + left + 'H' + line).join('');
@@ -53,14 +62,15 @@ function onKey(text, key) {
   if (!pasting && key.ctrl && key.name === 'c') return close(130);
   if (key.name === 'paste-start') { pasting = true; return; }
   if (key.name === 'paste-end') { pasting = false; return; }
-  if (pasting || key.ctrl || (key.meta && key.name !== 'escape') ||
-      !fitsPreview(stdout.columns, stdout.rows)) return;
-  const event = key.name === 'return' ? 'enter' : key.name === 'escape' ? 'esc' :
-    key.name === 'tab' ? 'tab' : /^[a-z]$/.test(text ?? '') ? text : null;
-  if (!event) return;
+  if (key.ctrl || (key.meta && key.name !== 'escape') || !fitsPreview(stdout.columns, stdout.rows)) return;
+
+  const paste = pasting;
+  const physical = text?.length === 1 && text >= ' ' && text <= '~' ? text :
+    key.name === 'return' ? 'enter' : key.name;
+  if (!physical || (paste && physical.length !== 1)) return;
   pending = pending.then(async () => {
     if (closed) return;
-    await press(session, event);
+    await press(session, physical, { paste });
     if (closed) return;
     if (session.status === 'done') return close();
     if (!scheduled) scheduled = setImmediate(() => { scheduled = undefined; draw(); });

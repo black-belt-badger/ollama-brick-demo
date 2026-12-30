@@ -1,5 +1,9 @@
 # What the Ollama replay needs from a shared mockup library
 
+**Follow-up.** The [binding manifest experiment](binding-manifest.md)
+implements this proposal in both demos. The measurements below describe
+the earlier extraction. The original sketch is retained for comparison.
+
 **30 December 2026 · [Ollama #5](https://github.com/black-belt-badger/ollama-brick-demo/issues/5) · [Cross-demo results and runnable experiment](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/35afd3850c8622cc16a24c4c78931dd46cc77857/docs/shared-mockups/README.md)**
 
 The [playable recording](player.md) is a useful second consumer. EDGAR
@@ -38,7 +42,7 @@ Pressing `x` must produce exactly one observation of an incomplete stream.
 | [Model](../design/Model.hs) | The reading phase allows `End Incomplete`. The draft and review phases do not. |
 | [Interaction compiler](../design/Interaction.hs) | Encode the event as `letter_x`. Choose `DaemonIncomplete`. Record that ending and leave the reply untouched. |
 | Common terminal loop | Decode the physical key, reject bracketed paste under the replay policy, serialize delivery and await settlement. |
-| [View adapter](../mockup/preview.mjs) | Read the new leaf and snapshot. Select `DaemonIncompleteWide`, `DaemonIncomplete` or `DaemonIncompleteCompact`. Fill the slots and checklist. |
+| [Manifest-driven player](../mockup/preview.mjs) | Read the new leaf and snapshot. Select `DaemonIncompleteWide`, `DaemonIncomplete` or `DaemonIncompleteCompact`. Fill the slots and checklist. |
 | [Studio layout](../design/Studio.hs) | Show HTTP 200, missing terminal evidence, unknown usage and the reset key. Preserve the fragment. |
 
 Sending EDGAR's `char` event with payload `x` leaves the chat paused.
@@ -46,11 +50,11 @@ Sending `escape` instead of `esc` does the same. A terminal library can
 normalize the hardware key once. Each model still supplies the mapping
 from that key to the active chart's vocabulary.
 
-## The next useful Haskell output
+## Original sketch for the fourth Haskell output
 
-Try generating the following information beside the three current files.
-This is a design sketch for a binding manifest. The existing player has
-no manifest reader.
+This was the proposed shape before implementation. The actual
+[JSON](generated/bindings.json) takes viewport sizes from Studio and
+lists the slots separately for each view.
 
 ```yaml
 version: 1
@@ -72,7 +76,7 @@ The chart alone determines transitions. The mapping should never contain
 a second copy of the transition rules. It should reject an unknown view,
 missing slot, duplicate physical key or unsupported version before raw
 terminal mode. The full manifest would cover every scene, with consistent
-two-dimensional size selection. Keep the current adapter until that works.
+two-dimensional size selection.
 
 ## What would block adoption
 

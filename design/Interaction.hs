@@ -1,5 +1,5 @@
 {-# LANGUAGE GADTs #-}
-module Interaction (chart, manual, keyName, eventName, progress) where
+module Interaction (chart, manual, keyName, eventName, progress, flag) where
 
 import Data.Char (toLower)
 import Data.List (intercalate)

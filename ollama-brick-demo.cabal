@@ -22,6 +22,8 @@ extra-source-files:
     README.md
     play
     design/Generate.hs
+    design/Bindings.hs
+    design/Manifest.hs
     design/Model.hs
     design/Interaction.hs
     design/Studio.hs
@@ -32,12 +34,16 @@ extra-source-files:
     mockup/terminal.mjs
     mockup/preview.mjs
     mockup/test.mjs
+    mockup/bindings.test.mjs
+    mockup/check-shared.sh
     mockup/terminal-test.sh
     docs/player.md
     docs/shared-player.md
     docs/generated/chat.scxml
     docs/generated/chat.tui.yaml
     docs/generated/guide.md
+    docs/generated/bindings.json
+    docs/binding-manifest.md
     docs/generated/pause.png
     docs/chat-design.md
     docs/evidence-and-cost.md
