@@ -844,5 +844,37 @@ read a caller thread mask of 2050 (SIGUSR2 and SIGINT) in `/proc`. Its
 baseline was 2048 (SIGUSR2 alone). The complete matrix above passed on an
 unchanged rerun. Another 100 normal trials and 100 second-HUP controls repeated
 that close order with HUP initially unblocked and sampled the mask 100 times
-per trial at the held checkpoint. None reproduced the mismatch. Its cause
-remains undetermined.
+per trial at the held checkpoint. Those runs did not reproduce the mismatch.
+
+## SIGINT at the second-master-closed checkpoint
+
+With this demo at `7cbd28b` and the kit pinned to `d833140`, the unmodified
+supervisor failed on trial 176. The supervisor had driven paused Local replay
+at 132×20, closed controlling stdin first, then closed stdout in caller cleanup.
+SIGHUP was initially unblocked and SIGUSR2 blocked. The failure occurred
+before the supervisor sent its first user SIGHUP in the second-signal control.
+
+A second run recorded `sigprocmask` arguments, timestamps and return addresses
+on the process leader. The failure returned on trial 436. Both call sites
+resolved to GHC 9.10.3’s `GarbageCollect`. Disassembly showed calls to
+`blockUserSignals` and `unblockUserSignals`. Times below are relative to the
+first mask change on Linux 6.12.122.
+
+| Time | Observation |
+|---|---|
+| 0 µs | GC added SIGINT to the thread’s existing SIGUSR2 mask (`0x800` → `0x802`). |
+| 3–60 µs | The supervisor read `/proc/<pid>/status` and saw `0x802`. The child was waiting at the checkpoint. |
+| 474 µs | GC restored `0x800`. Ten further samples at the held checkpoint saw `0x800`. |
+
+The fix belongs to the kit’s test probe and supervisor. The caller now
+snapshots its full thread mask before announcing the checkpoint. The supervisor
+compares that snapshot to the pre-takeover value and independently checks
+disposition, pending HUP, callback output and child wait status.
+[Kit fix and regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/README.md#observing-the-caller-threads-signal-mask)
+
+Using the corrected test harness with this demo’s pinned runner, all 240
+normal exits and 80 second-HUP controls passed. All 1,200 additional repeats
+of the original second-HUP case passed too. One concurrent diagnostic read
+still saw `0x802` while the caller snapshot was `0x800`. A negative control
+that blocked SIGINT before taking the snapshot failed with the expected
+`2050` versus `2048` mismatch.
