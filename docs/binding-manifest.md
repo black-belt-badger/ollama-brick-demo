@@ -98,6 +98,18 @@ The demo owns route choices, ending semantics, progress assignments, fixture cos
 
 Pause handles named events without payloads or guards. Enter completes, Esc stops, and x drops the recording. Both Stopped and Incomplete preserve `Hel` but set different flags. Counting flags makes repeated endings idempotent for progress while every new playback increments `attempts`. A fresh session initializes the reply, attempt count, progress label and three flags. Which route needs review, what qualifies as an ending, and which data survives reset are all replay rules. Changing the terminal delta to `XX` in a temporary copy still passed player preflight and produced `HelXX`. [Chart generator](../design/Interaction.hs) · [Replay acceptance tests](../mockup/test.mjs)
 
+## Reading the generated replay board
+
+The board contains 51 named layouts. Each of the 17 route/page scenes has three complete templates with explicit viewports. For example, the YAML lists `DaemonPause`, `DaemonPauseWide` and `DaemonPauseCompact`. The manifest tries wide, standard and compact in that order. The three-column board with a gap of 48 arranges examples in Studio. The ordering of those examples does not set terminal priority. [Generated board](generated/chat.tui.yaml) · [Manifest](generated/bindings.json)
+
+| Viewport | What the reader sees | What the player fills |
+| --- | --- | --- |
+| 132×20 wide | The conversation and a fixed 48-column inspector with the simulated destination, evidence for this phase and a checklist of endings. | The `counter` bar, reply text where present, and three ending flags. Each flag node carries both its regular text and its checked label. |
+| 80×16 standard | The conversation, a phase-specific explanation and a single shortcut bar. | Progress in the bar and reply text on pages displaying a reply. |
+| 40×12 compact | A short transcript, the route, progress and two footer bars for the available controls. | Progress at the top and the reply in the compact body. |
+
+Replay’s board has no top-level `player` fragment map. Its Haskell generator places evidence, example costs, route labels and both versions of each checklist label directly in the applicable templates. Manifest slots address nodes in the selected layout and read `reply`, `progress` and the ending flags from the chart. At 132×15 an incomplete daemon replay still uses compact, at 132×19 it uses standard, and at 132×20 it adds the inspector. The partial reply `Hel` and progress `Tried 1/3` survive all three projections. The demo owns the evidence and controls that remain visible at each size. [Layout generator](../design/Studio.hs) · [Slot declarations](../design/Bindings.hs) · [Rendered replay tests](../mockup/test.mjs)
+
 ## Reproduce the checks
 
 Run in either checkout after setup. Stack is needed for generation and
