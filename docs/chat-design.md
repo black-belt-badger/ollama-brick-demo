@@ -25,6 +25,20 @@ daemon** describes the recorded route. The model names, counts, rates and
 timings are synthetic. The greeting is deliberately tiny. Its visible
 characters are no way to count the system message, template or generated tokens.
 
+## Should the replay have a Domain module?
+
+Keep the replay declarations in [Model.hs](../design/Model.hs) for the offline demo. Several generators import the module, but they describe the same recording. Their use of each type explains where a future split would help.
+
+| Replay type | How the current design uses it |
+| --- | --- |
+| `Route` (`Daemon`, `Local`, `Direct`) | The draft binding and scene list use it to skip Review for Local. The chart cycles routes and the layout describes the simulated destination. |
+| `Ending` (`Complete`, `Stopped`, `Incomplete`) | Both the `End` action and the `Result` page carry it. Only Complete appends the terminal delta. Stopped and Incomplete keep the fragment and show distinct evidence for why it ended. |
+| `Usage` (`input`, `cached`, `output`) | The layout uses the before/after fixtures and fictional rates to illustrate an estimate. `price` does exact integer arithmetic in half-microdollars and returns dollar text. There is no independent billing or storage consumer in the demo. |
+
+SEC/EDGAR already has a reason to maintain a separate schema. Its `Filing` record derives `Generic` so the generator can compare record selectors with an explicitly reviewed field list. The replay has no field-coverage contract. Its tests instead exercise all nine route/ending combinations, including the sample estimates and unknown usage after a stop or a dropped connection. [Filing schema](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/02a8b7e206b6145995e5fd755b9850d048c76451/design/Domain.hs) · [Replay assertions](../mockup/test.mjs)
+
+Revisit the split when a second consumer needs these facts on their own. For example, a SQLite history reader could need a recorded ending and usage totals without importing `Page` or `Action`. At that point a **demo-local** domain module could own the required types and numeric cost calculation. Keep fixture prompts, fragments and rates, dollar formatting, destination labels, pages, actions, keys and scene enumeration with the walkthrough. The shared kit needs only the physical bindings and generated artifact vocabulary. [Chart and guide](../design/Interaction.hs) · [Layout](../design/Studio.hs) · [Manifest](../design/Bindings.hs)
+
 ## The article and the first minute
 
 | Step | Reader action | Observable result |
