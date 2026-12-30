@@ -807,7 +807,7 @@ with `node mockup/brick-replay.mjs`).
 
 ## One-shot native SIGHUP on PTY disconnect
 
-Stack and npm pin `tui-mockup-kit` to `d833140002bd1d6b8a1c7da39e7edf438b28a168`. On Linux 6.12.122
+For this check Stack and npm pinned `tui-mockup-kit` to `d833140002bd1d6b8a1c7da39e7edf438b28a168`. On Linux 6.12.122
 the supervisor drove paused Local replay (`--replay`, then Tab and Enter) at 132×20 with separate input and
 output PTYs. A temporary threaded executable ran the demo’s `Main.main`
 inside the kit’s `observeNativeInfoOnceCaller` so Brick inherited the native
@@ -878,3 +878,38 @@ of the original second-HUP case passed too. One concurrent diagnostic read
 still saw `0x802` while the caller snapshot was `0x800`. A negative control
 that blocked SIGINT before taking the snapshot failed with the expected
 `2050` versus `2048` mismatch.
+
+## Caller mask at PTY disconnect
+
+Stack and npm pin `tui-mockup-kit` to `876786822792e3c78f12333573c7dbf2f30b1445`. The supervisor drove
+paused Local replay (`--replay`, then Tab and Enter) at 132×20 on separate input and output PTYs.
+For the caller tests, a temporary threaded executable ran the demo’s `Main.main`
+inside the pinned kit’s native one-shot SIGHUP fixture. At each checkpoint the
+caller reported its full thread mask before waiting for acknowledgement.
+[Caller fixture](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/brick/test/PasteProbe.hs) · [PTY assertions](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/test/terminal-loss.rb)
+
+| Check | Result on Linux 6.12.122 |
+|---|---|
+| Installed executable, stdin-first and stdout-first, either endpoint controlling | 80/80 normal exits with status 129 |
+| Caller-installed one-shot handler, both orders and controlling endpoints, HUP initially blocked or unblocked | 160/160 normal exits with status 129 |
+| Second unblocked SIGHUP after the one-shot reset | 80/80 children terminated by SIGHUP with exactly one callback recorded |
+
+Each combination ran 20 times. When the controlling master closed first, the
+restored callback reported `SI_USER` for the supervisor’s fresh HUP. When it
+closed second, the callback reported `SI_KERNEL` for the physical hangup.
+Both SIGUSR1 and SIGTERM were blocked in the callback, and its disposition
+had already reset to `SIG_DFL`. [Native callback checks](https://github.com/black-belt-badger/tui-mockup-kit/blob/876786822792e3c78f12333573c7dbf2f30b1445/brick/test/hup-action-mask.c)
+
+With controlling stdin closed first, the supervisor also recorded the
+caller snapshot and sampled `/proc/<pid>/status` at the second-master-closed
+checkpoint. All 1,200 repeats of the original second-HUP case reported the
+pre-takeover mask of `0x800` (SIGUSR2 only). The live samples were `0x800` in 1,200 trials.
+In 20 additional controls the kit fixture deliberately blocked SIGINT after
+the snapshot and held it through acknowledgement. All 20 reported `0x800`
+at the checkpoint, showed `0x802` in the live read, and exited normally with 129.
+
+`bash ci/verify.sh` regenerated the TUI Studio layout, SCXML, binding manifest
+and user guide byte-for-byte, passed the Haskell tests and built the source
+distribution. `npm --prefix mockup test` and `bash mockup/terminal-test.sh --generated` passed.
+All three endings on Daemon, Local and Direct passed at 40×12, 80×16 and
+132×20 in color and with `NO_COLOR=1` (54 comparisons with `node mockup/brick-replay.mjs`).
