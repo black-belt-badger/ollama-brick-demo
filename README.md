@@ -28,6 +28,8 @@ The [Brick adapter](app/ReplayApp.hs) translates Vty keys and draws the
 conversation. The [generated mockup](docs/binding-manifest.md#pre-brick-baseline)
 remains the reference for what readers see and can do.
 
+Replay passes its route and page bindings to the kit’s ordered lookup, using typed key equality. An unbound key keeps the session open. The local reducer applies the destination, counts attempts, records distinct endings and handles quit. [Binding lookup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/b9624a18b18f6ca3f2fe2a6e24b1cdf166b8c64b/README.md#applying-typed-bindings-in-a-native-reducer)
+
 The shared Brick runner handles resize, monochrome mode, bracketed paste setup and exit. Replay sets its 40×12 minimum, ignores paste and maps physical keys to route and ending actions. The reply, cost evidence, checklist and responsive panes belong to this demo. [Adapter comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/7021dde5b549722432a84b0e24463a9b2a2a9ade/README.md#native-brick-adapters)
 
 ## Play all three endings

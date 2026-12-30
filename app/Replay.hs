@@ -2,6 +2,7 @@
 module Replay (Replay, initial, scene, attempts, tried, press) where
 
 import Model
+import TUI.Mockup.Binding (lookupBinding)
 
 data Replay = Replay { scene :: Scene, attempts :: Int, tried :: [Ending] }
 
@@ -11,9 +12,9 @@ initial = Replay (Scene Daemon Draft) 0 []
 -- A missing binding preserves the session. A bound Quit closes it.
 press :: Key -> Replay -> Maybe Replay
 press key s = case scene s of
-  Scene route page -> case [action | Bind k action <- bindings route page, k == key] of
-    [] -> Just s
-    action:_ -> do
+  Scene route page -> case lookupBinding (== key) (bindings route page) of
+    Nothing -> Just s
+    Just action -> do
       target <- destination route action
       let entered = s { scene = target }
       pure $ case target of

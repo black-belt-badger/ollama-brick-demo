@@ -76,7 +76,7 @@ executable ollama-brick-demo
   build-depends:
       base ==4.20.*
     , brick ==2.9.*
-    , tui-mockup-kit ==0.1.2.0
+    , tui-mockup-kit ==0.1.3.0
     , tui-mockup-kit-brick ==0.1.0.0
     , vty ==6.4.*
   default-language: Haskell2010
@@ -94,7 +94,7 @@ executable ollama-brick-demo-generate
   ghc-options: -Wall -Wcompat
   build-depends:
       base ==4.20.*
-    , tui-mockup-kit ==0.1.2.0
+    , tui-mockup-kit ==0.1.3.0
   default-language: Haskell2010
 
 test-suite replay-routes
@@ -110,5 +110,5 @@ test-suite replay-routes
   ghc-options: -Wall -Wcompat
   build-depends:
       base ==4.20.*
-    , tui-mockup-kit ==0.1.2.0
+    , tui-mockup-kit ==0.1.3.0
   default-language: Haskell2010
