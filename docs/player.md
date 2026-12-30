@@ -1,0 +1,91 @@
+# A playable recording before Brick
+
+[Issue #4](https://github.com/black-belt-badger/ollama-brick-demo/issues/4) · [Play](../README.md#play-all-three-endings) · [Key guide](generated/guide.md)
+
+This experiment asks whether one Haskell description can drive a terminal
+walkthrough, its interaction rules and the help a reader actually sees.
+The starting point was the [handwritten study](mockups/README.md). Nothing
+in the player connects to a server, opens a conversation database or sends
+a prompt. Even the direct Cloud example is a recording.
+
+## Read the model
+
+Start with [Model.hs](../design/Model.hs). The fixture, routes, usage
+counts, rates and keys live there. The type of a page determines which
+actions it accepts. For example, `End Incomplete` belongs to the reading
+phase. An approval action cannot accidentally be bound on the draft page.
+The route and page together identify a scene.
+
+| Input | Derived artifact | What runs it |
+| --- | --- | --- |
+| [Studio.hs](../design/Studio.hs) and the model | [TUI Studio YAML](generated/chat.tui.yaml) | TUI Studio paints the selected layout and its key hints. |
+| [Interaction.hs](../design/Interaction.hs) and the model | [SCXML](generated/chat.scxml) | The interpreter owns the active scene, reply, attempts and endings tried. |
+| The same bindings and hints | [Key guide](generated/guide.md) | `./play --help` works before installation. |
+
+Seventeen reachable scenes each have three layouts. Local play skips the
+review screen. A player key is decoded once and offered to the active
+chart. Only the chart changes the route, accepts a transition, appends the
+terminal fragment or increments the attempt count. The three completion
+flags count distinct endings even when a reader repeats the same case.
+
+[The adapter](../mockup/preview.mjs) selects the largest layout that fits
+and fills the YAML's `bindText`, `bindRight` and `flag` annotations from the
+SCXML snapshot. These annotations are specific to this experiment. Plain
+Studio shows the corresponding first-visit examples without a player.
+[The terminal driver](../mockup/terminal.mjs) handles key decoding, ignores
+bracketed paste, coalesces redraws and restores terminal settings on exit.
+Below 40 × 12 input is suspended except for Ctrl+C.
+
+## Try it as a reader
+
+1. At the default draft press Enter. Which machine would process this
+   request? Cancel with Esc and confirm that the draft is still there.
+2. Press Enter twice. At `Hel` choose Enter, Esc or `x`. Compare the reply,
+   final status and usage. Try the other two endings in any order.
+3. At a result press Enter to reset. At the draft press Tab once for local
+   execution or twice for direct Cloud. Inspect the change in destination
+   and approval. Resize during a pause and check the same choice survives.
+4. At 132 × 20 the inspector marks each ending tried with `+`. The count is
+   visible at every size. Quit and reopen to confirm it was session-only.
+
+The user chooses the recorded ending. Esc at the pause includes the simulated
+reader acknowledgment. It makes no claim about provider cancellation. The
+original [chart](mockups/chat.scxml) also separates the stop request from
+its acknowledgment to explore a race. That timing exercise remains in the
+original checks. `x` represents EOF without a terminal record. Neither
+partial reply is eligible for the next context. The three routes have no
+actual external effect and the price examples use [fictional rates](evidence-and-cost.md).
+There is no editor, model selector, live streaming, account refresh or
+durable storage. This is separate from the proposed full keyboard contract.
+
+## Change and check
+
+Run `bash mockup/setup.sh` once from the repository root. It builds
+[TUI Studio at the pinned revision](https://github.com/marcus/tui-studio/tree/001147d099c9cede141bc9468d344c679a4ffe71)
+and installs `@tinyactors/scxmljs` 0.6.0 with the local lockfile.
+Play uses the committed outputs. Regeneration needs Stack and the pinned
+GHC toolchain. The generator itself uses only `base`.
+
+```sh
+stack exec runghc -- -Wall -Werror -idesign design/Generate.hs docs/generated
+bash design/check.sh
+(cd mockup && npm test)
+bash mockup/terminal-test.sh
+bash mockup/terminal-test.sh --mono
+```
+
+The first command overwrites three generated text files. The check regenerates
+in a private directory, rebinds drop to `z` and verifies the live chart,
+guide and all pause layouts. It also checks duplicate bindings and a deliberate
+type error. The Node tests compare the rendered cells to the Studio snapshots
+and exercise all nine route and outcome combinations. The final two commands
+use private tmux sockets for real terminal input, resize, paste and exit checks.
+
+To refresh the README picture after a visual change, use Studio's SVG export
+and `gdk-pixbuf-thumbnailer`. Font rendering can vary between machines.
+
+```sh
+work=$(mktemp -d)
+mockup/.studio/bin/tui.js screenshot docs/generated/chat.tui.yaml --state DaemonPauseWide -o "$work/pause.svg"
+gdk-pixbuf-thumbnailer -s 1452 "$work/pause.svg" docs/generated/pause.png
+```

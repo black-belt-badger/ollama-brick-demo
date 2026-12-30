@@ -1,0 +1,155 @@
+{-# LANGUAGE GADTs #-}
+module Studio (board) where
+
+import Data.List (intercalate)
+import Model
+import Interaction (keyName, progress)
+
+-- Small YAML vocabulary. The Studio canvas sees the example values.
+-- The player fills tagged fields with live SCXML data in the same layout.
+quote, bold, paint, text :: String -> String
+quote s = "'" ++ concatMap (\c -> if c == '\'' then "''" else [c]) s ++ "'"
+bold s = "[bold]" ++ s ++ "[/bold]"
+paint s = "[fg:accent]" ++ s ++ "[/fg]"
+text s = "{text: " ++ quote s ++ "}"
+
+mark :: String -> String -> String
+mark color s = "[fg:" ++ color ++ "]" ++ s ++ "[/fg]"
+
+amber, green :: String
+amber = "#ffcf80"
+green = "#9ece6a"
+
+heading :: Page m -> String
+heading Draft = "Draft"
+heading Review = "Review cloud replay"
+heading Pause = "Choose an ending"
+heading (Result Complete) = "Complete"
+heading (Result Stopped) = "Stopped by you"
+heading (Result Incomplete) = "Incomplete"
+
+ink :: Page m -> String
+ink (Result Complete) = green
+ink (Result _) = amber
+ink Review = amber
+ink _ = "accent"
+
+-- Short lines survive the 40-column view without truncating decisions.
+notes :: Route -> Page m -> [String]
+notes r Draft = [hop r, "Fixed prompt. No request yet."]
+notes r Review = [hop r, "1 system message + draft, 0 turns", budget, "Sample estimate  " ++ price before]
+notes _ Pause = ["Finish adds the final record.", "Stop reading or drop the connection."]
+notes r (Result Complete) =
+  ["Final record received exactly once.", if r == Local then "Local energy cost unmeasured."
+    else "Sample estimate  " ++ price after]
+notes _ (Result Stopped) = ["Reader stopped. Usage unknown.", "Partial reply outside context."]
+notes _ (Result Incomplete) = ["HTTP 200, then EOF. Usage unknown.", "Partial reply outside context."]
+
+budget :: String
+budget = "~" ++ show (input before) ++ " input, up to " ++ show (output before) ++ " output"
+
+keyHelp :: Route -> Page m -> [String]
+keyHelp r p = [bold (keyName k) ++ " " ++ hint cmd | Bind k cmd <- bindings r p]
+
+liveReply :: Page m -> String
+liveReply p = "{bindText: reply, text: " ++ quote (reply p) ++ "}"
+
+bar :: String -> String -> String
+bar left right = "{type: bar, height: 1, left: " ++ quote (" " ++ left) ++
+                 ", right: " ++ quote right ++ "}"
+
+firstResult :: Page m -> Maybe Ending
+firstResult (Result e) = Just e
+firstResult _ = Nothing
+
+progressBar :: Page m -> String -> String
+progressBar p label = "{type: bar, height: 1, left: " ++ quote (" " ++ label) ++
+  ", bindRight: progress, right: " ++ quote (progress (maybe 0 (const 1) (firstResult p)) ++ " ") ++ "}"
+
+routeLabel :: Route -> String
+routeLabel r = mark (if r == Local then green else amber) (bold (routeName r))
+
+compact :: Route -> Page m -> [String]
+compact r p =
+  [ "        - " ++ progressBar p (bold "OFFLINE REPLAY")
+  , "        - " ++ bar (routeLabel r) "Temporary "
+  , "        - type: pane", "          flex: 1", "          border: none"
+  , "          padding: [0, 1]", "          content:" ] ++
+  map ("            - " ++) body ++
+  [ "        - " ++ bar (intercalate "  " (init keys)) ""
+  , "        - " ++ bar (last keys) "No network " ]
+  where
+    keys = keyHelp r p
+    body = [text " ", text prompt, liveReply p, text (mark (ink p) (bold (heading p)))] ++
+           map text (notes r p)
+
+conversation :: Page m -> [String]
+conversation page =
+  [text (paint (bold "YOU")), text prompt, text " "] ++
+  if null (reply page)
+    then map text ["One system message. No previous turns.", "This replay never sends your prompt."]
+    else [text (mark green (bold "ASSISTANT")), liveReply page]
+
+inspector :: Route -> Page m -> [String]
+inspector r p = map text ([bold "Simulated destination", hop r, " "] ++ details ++
+    [" ", bold "Endings tried"]) ++ map check [minBound..maxBound]
+  where
+    check e = "{flag: tried" ++ show e ++ ", checked: " ++ quote yes ++
+              ", text: " ++ quote (if firstResult p == Just e then yes else "- " ++ label e) ++ "}"
+      where yes = mark green ("+ " ++ label e)
+    label Complete = "Final record"
+    label Stopped = "Reader stop"
+    label Incomplete = "Connection lost"
+    details = case p of
+      Result Complete ->
+        [bold "Final counters", show (input after) ++ " input, " ++ show (cached after) ++ " cached",
+         show (output after) ++ " output", if r == Local then "Energy cost unmeasured"
+          else "Estimated usage   " ++ price after, "Replay charge     $0"]
+      Result _ ->
+        [bold "Missing final record", "Usage unknown", "No automatic retry",
+         "No partial reply in the next prompt", "Replay charge     $0"]
+      Draft -> [bold "Practice run", "1. Pick a simulated route.", "2. Play the first fragment.",
+                "3. Choose how the stream ends.", "Reset to try another ending."]
+      Review -> [bold "Sample rates per million tokens", "Uncached input   " ++ perMillion uncachedRate,
+                 "Cached input     " ++ perMillion cachedRate, "Output           " ++ perMillion outputRate,
+                 "Assuming no cache hits"]
+      Pause -> [bold "Stream so far", "HTTP 200 received", "One fragment, no final record",
+                "Final usage pending", "Paused until you choose"]
+
+full :: Bool -> Route -> Page m -> [String]
+full wide r p =
+  [ "        - " ++ bar (bold "OLLAMA" ++ "   /   Greeting test") (bold "OFFLINE REPLAY" ++ " ")
+  , "        - " ++ bar (routeLabel r) "Temporary   /   No network "
+  , "        - type: horizontal", "          flex: 1", "          children:"
+  , "            - type: vertical", "              flex: 1", "              children:"
+  , "                - type: pane", "                  flex: 1", "                  border: none"
+  , "                  padding: [1, 2]", "                  content:" ] ++
+  map ("                    - " ++) (conversation p) ++
+  [ "                - type: pane", "                  height: " ++ show (2 + length info)
+  , "                  border: single", "                  border_style: " ++ quote ("fg:" ++ ink p)
+  , "                  title: " ++ quote (" " ++ heading p ++ " ")
+  , "                  padding: [0, 1]", "                  content:" ] ++
+  map (("                    - " ++) . text) info ++ aside ++
+  ["        - " ++ progressBar p (intercalate "    " (keyHelp r p))]
+  where
+    info = notes r p
+    aside | not wide = []
+          | otherwise =
+            [ "            - type: pane", "              width: 48", "              border: single"
+            , "              title: ' Replay inspector '", "              padding: [1, 2]"
+            , "              content:" ] ++ map ("                - " ++) (inspector r p)
+
+board :: String
+board = unlines $
+  [ "# Generated by design/Generate.hs. Change the model and regenerate."
+  , "title: One reply, three endings", "theme: tokyo-night"
+  , "viewport: {cols: 80, rows: 16}", "board: {columns: 3, gap: 48}", "states:" ] ++
+  concatMap variants scenes
+  where
+    variants (Scene r p) = frame "" 80 16 (full False r p) ++
+      frame "Wide" 132 20 (full True r p) ++ frame "Compact" 40 12 (compact r p)
+      where
+        frame suffix cols rows body =
+          [ "  - name: " ++ sceneName r p ++ suffix
+          , "    viewport: {cols: " ++ show (cols :: Int) ++ ", rows: " ++ show (rows :: Int) ++ "}"
+          , "    layout:", "      type: vertical", "      children:" ] ++ body

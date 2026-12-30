@@ -1,5 +1,8 @@
 # Read the screens and replay the design checks
 
+For the interactive version, [start the terminal player](../../README.md#play-all-three-endings).
+The files in this directory preserve the original hand-authored study for comparison.
+
 These are synthetic review artifacts for [the greeting study](../chat-design.md).
 The [YAML](chat.tui.yaml) contains eight rendered snapshots. The
 [SCXML](chat.scxml) describes one recorded cloud request. The

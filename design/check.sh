@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Requires the same pinned tools as ./play. No worktree edits.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+generate() {
+  stack exec runghc -- -Wall -Werror -i"$1" "$1/Generate.hs" "$tmp"
+}
+generate design
+for file in chat.tui.yaml chat.scxml guide.md; do
+  diff -u "docs/generated/$file" "$tmp/$file"
+done
+echo 'PASS all generated artifacts match'
+
+# One key edit must affect every route and layout, the chart and the manual.
+cp design/*.hs "$tmp/"
+sed -i "s/Letter 'x'/Letter 'z'/" "$tmp/Model.hs"
+generate "$tmp"
+(cd mockup && node --input-type=module - "$tmp" <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { compileDocument } from './.studio/dist/index.js';
+import { createSession } from '@tinyactors/scxmljs';
+const read = file => readFileSync(process.argv[2] + '/' + file, 'utf8');
+const frames = compileDocument(read('chat.tui.yaml')).screens.filter(s => s.name.includes('Pause'));
+assert.equal(frames.length, 9);
+for (const frame of frames) {
+  const grid = frame.cells.map(row => row.map(c => c.char).join('')).join('\n');
+  assert.ok(grid.includes('z drop') && !grid.includes('x drop'));
+}
+assert.ok(read('guide.md').includes('`z` drop'));
+const s = await createSession(read('chat.scxml'));
+try {
+  s.start();
+  for (const [event, state] of [['enter', 'DaemonReview'], ['enter', 'DaemonPause'],
+                                ['letter_x', 'DaemonPause'], ['letter_z', 'DaemonIncomplete']]) {
+    s.send(event);
+    await s.settled();
+    assert.equal(s.activeStateIds().at(-1), state);
+  }
+} finally { s.dispose(); }
+JS
+)
+echo 'PASS one key change updates help, layouts and behavior'
+
+sed "s/Letter 'x'/Letter 'q'/" design/Model.hs > "$tmp/Model.hs"
+if generate "$tmp" 2>"$tmp/error"; then echo 'Accepted duplicate binding' >&2; exit 1; fi
+grep -q 'duplicate key' "$tmp/error" || { cat "$tmp/error" >&2; exit 1; }
+echo 'PASS duplicate key rejected'
+
+sed 's/Bind Esc Back/Bind Esc Reset/' design/Model.hs > "$tmp/Model.hs"
+if generate "$tmp" 2>"$tmp/error"; then echo 'Accepted Reset during Review' >&2; exit 1; fi
+grep -q Reviewing "$tmp/error" && grep -q Finished "$tmp/error" || { cat "$tmp/error" >&2; exit 1; }
+echo 'PASS GHC rejected an action from the wrong mode'

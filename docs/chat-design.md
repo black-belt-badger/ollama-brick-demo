@@ -2,6 +2,10 @@
 
 **Ollama Brick design · 30 December 2026 · [Issue #3](https://github.com/black-belt-badger/ollama-brick-demo/issues/3) · [Ollama board](https://github.com/orgs/black-belt-badger/projects/12)**
 
+**Playable follow-up.** [Run the generated terminal replay](../README.md#play-all-three-endings)
+to choose these three outcomes yourself. [The player notes](player.md)
+explain which parts of this wider design the recording exercises.
+
 Give a reader one prompt, **Greet me in one word.** Let them watch the
 same three letters arrive three times. One reply finishes, one stops when
 they ask, and one loses its connection. Can they tell what happened, what

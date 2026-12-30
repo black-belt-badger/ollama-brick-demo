@@ -10,6 +10,24 @@ category: Education
 tested-with: GHC == 9.10.3
 extra-source-files:
   - README.md
+  - play
+  - design/Generate.hs
+  - design/Model.hs
+  - design/Interaction.hs
+  - design/Studio.hs
+  - design/check.sh
+  - mockup/setup.sh
+  - mockup/package.json
+  - mockup/package-lock.json
+  - mockup/terminal.mjs
+  - mockup/preview.mjs
+  - mockup/test.mjs
+  - mockup/terminal-test.sh
+  - docs/player.md
+  - docs/generated/chat.scxml
+  - docs/generated/chat.tui.yaml
+  - docs/generated/guide.md
+  - docs/generated/pause.png
   - docs/chat-design.md
   - docs/evidence-and-cost.md
   - docs/mockups/README.md

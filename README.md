@@ -1,8 +1,40 @@
 # Ollama Brick demo
 
-This standalone project is reserved for a future tutorial on how to step through a recorded Ollama workflow, including an interrupted stream.
-The starter prints a short introduction and usage. It has no interactive screen,
-service connection, credentials or sibling checkout requirements.
+Try a recorded conversation in your terminal. Choose how it ends and
+compare what the client can know in each case. The mockup runs offline
+with a fixed prompt. It needs no model, credentials or Ollama installation.
+
+## Play all three endings
+
+```sh
+bash mockup/setup.sh    # once per checkout, needs Git, Node.js 22.12+, npm and network
+./play                 # Haskell-generated screens and behavior
+```
+
+Press **Enter twice** to review and start the default cloud simulation.
+The reply pauses at `Hel`. There is no timer.
+
+| At `Hel` | What you will see |
+| --- | --- |
+| **Enter** | The last fragment arrives. The answer is `Hello!` and the sample usage can be priced. |
+| **Esc** | You stopped the reader. The partial answer is kept out of context. |
+| **x** | The connection ended after HTTP 200. No final record arrived. Usage is unknown. |
+
+After each result, **Enter** restores the draft. The counter remembers
+distinct endings until you quit with **q**. At the draft **Tab** cycles
+through Cloud via daemon, local-only and direct Cloud. The local recording
+needs just one Enter to reach `Hel`. Esc backs out of cloud review.
+
+![The player paused at Hel, with a choice of outcomes and a session checklist](docs/generated/pause.png)
+
+Use `./play --mono` for plain text and `./play --help` for the
+[generated guide](docs/generated/guide.md). `./play --generated` is also
+accepted. Try 132 × 20 for the inspector, 80 × 16 for a single column or
+40 × 12 for a compact view. Resize at any time. Ctrl+C always exits.
+
+[How the Haskell model drives the player](docs/player.md) explains the
+generated TUI Studio YAML and SCXML. The player runs independently of the
+Haskell starter. No Brick application has been implemented.
 
 Use the [existing workflow CLI](https://github.com/black-belt-badger/ollama-demo)
 for the current release. This project has no scheduled release.
@@ -19,14 +51,14 @@ how the conversation, destination, next prompt and cost change.
 Haskell packages to local and cloud routes, cost estimates, account usage,
 SQLite recovery, event sourcing, CQRS and polyglot persistence.
 
-[Inspect the mockups](docs/mockups/README.md) to reproduce eight Studio
+[Inspect the original study](docs/mockups/README.md) to reproduce eight Studio
 screens and eleven SCXML traces. This optional design check uses synthetic
 data. It runs separately from the starter and never calls Ollama.
 
-## Run locally
+## Run the Haskell starter
 
 Use Stack 3.11.1 with LTS 24.67 and GHC 9.10.3. The first build may download
-the toolchain. The executable runs offline.
+the toolchain. The executable only prints a short introduction and usage.
 
 ```sh
 stack build

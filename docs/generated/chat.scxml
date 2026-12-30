@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated offline fixture. Edit design/Model.hs. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="DaemonDraft">
+  <datamodel>
+    <data id="reply" expr="''"/>
+    <data id="attempts" expr="0"/>
+    <data id="progress" expr="'Tried 0/3'"/>
+    <data id="triedComplete" expr="0"/>
+    <data id="triedStopped" expr="0"/>
+    <data id="triedIncomplete" expr="0"/>
+  </datamodel>
+  <state id="DaemonDraft">
+    <transition event="enter" target="DaemonReview"></transition>
+    <transition event="tab" target="LocalDraft"></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DaemonReview">
+    <transition event="enter" target="DaemonPause"><assign location="reply" expr="'Hel'"/><assign location="attempts" expr="attempts + 1"/></transition>
+    <transition event="esc" target="DaemonDraft"></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DaemonPause">
+    <transition event="enter" target="DaemonComplete"><assign location="reply" expr="reply + 'lo!'"/><assign location="triedComplete" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="esc" target="DaemonStopped"><assign location="triedStopped" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="letter_x" target="DaemonIncomplete"><assign location="triedIncomplete" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DaemonComplete">
+    <transition event="enter" target="DaemonDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DaemonStopped">
+    <transition event="enter" target="DaemonDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DaemonIncomplete">
+    <transition event="enter" target="DaemonDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="LocalDraft">
+    <transition event="enter" target="LocalPause"><assign location="reply" expr="'Hel'"/><assign location="attempts" expr="attempts + 1"/></transition>
+    <transition event="tab" target="DirectDraft"></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="LocalPause">
+    <transition event="enter" target="LocalComplete"><assign location="reply" expr="reply + 'lo!'"/><assign location="triedComplete" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="esc" target="LocalStopped"><assign location="triedStopped" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="letter_x" target="LocalIncomplete"><assign location="triedIncomplete" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="LocalComplete">
+    <transition event="enter" target="LocalDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="LocalStopped">
+    <transition event="enter" target="LocalDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="LocalIncomplete">
+    <transition event="enter" target="LocalDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DirectDraft">
+    <transition event="enter" target="DirectReview"></transition>
+    <transition event="tab" target="DaemonDraft"></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DirectReview">
+    <transition event="enter" target="DirectPause"><assign location="reply" expr="'Hel'"/><assign location="attempts" expr="attempts + 1"/></transition>
+    <transition event="esc" target="DirectDraft"></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DirectPause">
+    <transition event="enter" target="DirectComplete"><assign location="reply" expr="reply + 'lo!'"/><assign location="triedComplete" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="esc" target="DirectStopped"><assign location="triedStopped" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="letter_x" target="DirectIncomplete"><assign location="triedIncomplete" expr="1"/><assign location="progress" expr="'Tried ' + (triedComplete + triedStopped + triedIncomplete) + '/3'"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DirectComplete">
+    <transition event="enter" target="DirectDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DirectStopped">
+    <transition event="enter" target="DirectDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <state id="DirectIncomplete">
+    <transition event="enter" target="DirectDraft"><assign location="reply" expr="''"/></transition>
+    <transition event="letter_q" target="closed"></transition>
+  </state>
+  <final id="closed"/>
+</scxml>
