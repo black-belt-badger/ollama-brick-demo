@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "board": "chat.tui.yaml",
+  "chart": "chat.scxml",
+  "scenes": [
+    {"state": "DaemonDraft", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "tab", "event": "tab"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DaemonDraftWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DaemonDraft", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}]},
+      {"name": "DaemonDraftCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DaemonReview", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "escape", "event": "esc"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DaemonReviewWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DaemonReview", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}]},
+      {"name": "DaemonReviewCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DaemonPause", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "escape", "event": "esc"}, {"key": "x", "event": "letter_x"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DaemonPauseWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DaemonPause", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DaemonPauseCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DaemonComplete", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DaemonCompleteWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DaemonComplete", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DaemonCompleteCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DaemonStopped", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DaemonStoppedWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DaemonStopped", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DaemonStoppedCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DaemonIncomplete", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DaemonIncompleteWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DaemonIncomplete", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DaemonIncompleteCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "LocalDraft", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "tab", "event": "tab"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "LocalDraftWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "LocalDraft", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}]},
+      {"name": "LocalDraftCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "LocalPause", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "escape", "event": "esc"}, {"key": "x", "event": "letter_x"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "LocalPauseWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "LocalPause", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "LocalPauseCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "LocalComplete", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "LocalCompleteWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "LocalComplete", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "LocalCompleteCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "LocalStopped", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "LocalStoppedWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "LocalStopped", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "LocalStoppedCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "LocalIncomplete", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "LocalIncompleteWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "LocalIncomplete", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "LocalIncompleteCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DirectDraft", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "tab", "event": "tab"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DirectDraftWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DirectDraft", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}]},
+      {"name": "DirectDraftCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DirectReview", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "escape", "event": "esc"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DirectReviewWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DirectReview", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}]},
+      {"name": "DirectReviewCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DirectPause", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "escape", "event": "esc"}, {"key": "x", "event": "letter_x"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DirectPauseWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DirectPause", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DirectPauseCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DirectComplete", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DirectCompleteWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DirectComplete", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DirectCompleteCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DirectStopped", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DirectStoppedWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DirectStopped", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DirectStoppedCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]},
+    {"state": "DirectIncomplete", "paste": "ignore",
+     "keys": [{"key": "enter", "event": "enter"}, {"key": "q", "event": "letter_q"}],
+     "views": [
+      {"name": "DirectIncompleteWide", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}, {"kind": "flag", "target": "triedComplete", "source": "triedComplete"}, {"kind": "flag", "target": "triedStopped", "source": "triedStopped"}, {"kind": "flag", "target": "triedIncomplete", "source": "triedIncomplete"}]},
+      {"name": "DirectIncomplete", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]},
+      {"name": "DirectIncompleteCompact", "slots": [{"kind": "right", "target": "counter", "source": "progress", "suffix": " "}, {"kind": "text", "target": "response", "source": "reply"}]}]}
+  ]
+}

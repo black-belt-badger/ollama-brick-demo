@@ -20,6 +20,38 @@ tested-with:
     GHC == 9.10.3
 extra-source-files:
     README.md
+    play
+    design/Generate.hs
+    design/Bindings.hs
+    design/Model.hs
+    design/Interaction.hs
+    design/Studio.hs
+    design/check.sh
+    mockup/setup.sh
+    mockup/package.json
+    mockup/package-lock.json
+    mockup/test.mjs
+    mockup/brick-replay.mjs
+    mockup/check-shared.sh
+    mockup/terminal-test.sh
+    docs/player.md
+    docs/shared-player.md
+    docs/generated/chat.scxml
+    docs/generated/chat.tui.yaml
+    docs/generated/guide.md
+    docs/generated/bindings.json
+    docs/binding-manifest.md
+    docs/generated/pause.png
+    docs/chat-design.md
+    docs/evidence-and-cost.md
+    docs/mockups/README.md
+    docs/mockups/chat.tui.yaml
+    docs/mockups/chat.scxml
+    docs/mockups/check.mjs
+    docs/mockups/complete.png
+    docs/mockups/incomplete.png
+    docs/mockups/review.png
+    Makefile
     package.yaml
     stack.yaml
     stack.yaml.lock
@@ -32,10 +64,50 @@ source-repository head
 executable ollama-brick-demo
   main-is: Main.hs
   other-modules:
-      Paths_ollama_brick_demo
+      Model
+      Interaction
+      Studio
+      Replay
+      ReplayApp
   hs-source-dirs:
       app
+      design
+  ghc-options: -Wall -Wcompat -threaded
+  build-depends:
+      base ==4.20.*
+    , brick ==2.9.*
+    , tui-mockup-kit ==0.1.3.0
+    , tui-mockup-kit-brick ==0.1.1.0
+  default-language: Haskell2010
+
+executable ollama-brick-demo-generate
+  main-is: Generate.hs
+  other-modules:
+      Bindings
+      Interaction
+      Model
+      Studio
+      Paths_ollama_brick_demo
+  hs-source-dirs:
+      design
   ghc-options: -Wall -Wcompat
   build-depends:
       base ==4.20.*
+    , tui-mockup-kit ==0.1.3.0
+  default-language: Haskell2010
+
+test-suite replay-routes
+  type: exitcode-stdio-1.0
+  main-is: Routes.hs
+  other-modules:
+      Model
+      Replay
+  hs-source-dirs:
+      test
+      app
+      design
+  ghc-options: -Wall -Wcompat
+  build-depends:
+      base ==4.20.*
+    , tui-mockup-kit ==0.1.3.0
   default-language: Haskell2010

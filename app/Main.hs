@@ -1,5 +1,6 @@
 module Main (main) where
 
+import ReplayApp (runReplay)
 import System.Environment (getArgs)
 import System.Exit (die)
 
@@ -8,15 +9,16 @@ main = do
   args <- getArgs
   case args of
     [] -> putStrLn overview
+    ["--replay"] -> runReplay
     ["--help"] -> putStrLn overview
     _ -> die usage
 
 usage :: String
-usage = "Usage: ollama-brick-demo [--help]"
+usage = "Usage: ollama-brick-demo [--help | --replay]"
 
 overview :: String
 overview = unlines
   [ "Ollama Brick demo"
-  , "This offline starter will eventually let you step through a recorded Ollama workflow, including an interrupted stream."
+  , "Use --replay to try all three endings of an offline Ollama recording."
   , "For the current workflow CLI, see https://github.com/black-belt-badger/ollama-demo"
   ] ++ usage

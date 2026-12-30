@@ -1,0 +1,252 @@
+# Static views of a synthetic trace. All amounts use a fictional rate card.
+title: "Ollama   /   One reply, three endings"
+theme: tokyo-night
+viewport: {cols: 80, rows: 16}
+board: {columns: 2, gap: 48}
+states:
+  - name: draft
+    description: A cloud model reached through a local daemon still needs review.
+    layout:
+      type: vertical
+      children:
+        - &header
+          type: bar
+          height: 1
+          style: "bg:surface0 fg:fg"
+          left: " [bold]OLLAMA[/bold]   /   Greeting test"
+          right: "[bold]OFFLINE REPLAY[/bold] "
+        - &route
+          type: bar
+          height: 1
+          left: " [fg:#ffcf80][bold]CLOUD via daemon[/bold][/fg]   demo:cloud"
+          right: "Temporary   /   No network "
+        - type: pane
+          flex: 1
+          border: none
+          padding: [1, 2]
+          content:
+            - text: "[bold]New conversation[/bold]"
+            - text: "One system message. No previous turns."
+            - text: " "
+            - text: "This fixture shows what would leave the machine."
+            - text: "You can inspect the request before it starts."
+        - type: pane
+          height: 4
+          border: single
+          border_style: "fg:accent"
+          title: " Draft "
+          padding: [0, 1]
+          content:
+            - text: "Greet me in one word.[fg:accent]│[/fg]"
+            - text: " "
+        - type: bar
+          height: 1
+          left: " [bold]Enter[/bold] review    Ctrl+P actions"
+          right: "No request yet "
+  - name: review
+    description: Scope, destination and cost are visible together before approval.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *route
+        - type: pane
+          flex: 1
+          title: " Review cloud replay "
+          border: single
+          border_style: "fg:#ffcf80"
+          padding: [1, 2]
+          content:
+            - text: "[bold]Greet me in one word.[/bold]"
+            - text: " "
+            - text: "Route      127.0.0.1:11434  ->  Ollama Cloud   /   demo:cloud"
+            - text: "Context    1 system message + this draft     /   0 prior turns"
+            - text: "Tokens     ~1,000 input    up to 50 output   /   assume no cache"
+            - text: "Estimate   [bold]$0.002300[/bold]     sample rates, no charge for replay"
+            - text: " "
+            - text: "Changing the request cancels this approval."
+        - type: bar
+          height: 1
+          left: " [bold]Enter[/bold] play once    Esc back"
+          right: "Offline   /   $0 charged "
+  - name: streaming
+    description: One visible fragment and no terminal record yet.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *route
+        - &thread
+          type: pane
+          flex: 1
+          border: none
+          padding: [1, 2]
+          content:
+            - &you {text: "[bold][fg:accent]YOU[/fg][/bold]"}
+            - &question {text: "Greet me in one word."}
+            - &gap {text: " "}
+            - &assistant {text: "[bold][fg:#9ece6a]ASSISTANT[/fg][/bold]"}
+            - &prefix {text: "Hel"}
+        - type: pane
+          height: 5
+          border: single
+          title: " Streaming "
+          padding: [0, 1]
+          content:
+            - text: "Waiting for the next fragment."
+            - text: "Final usage pending."
+        - type: bar
+          height: 1
+          left: " [bold]Esc[/bold] stop reading    PgUp scroll    End follow"
+          right: "Attempt 01 "
+  - name: stopped
+    description: The reader deliberately stopped after Hel.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *route
+        - *thread
+        - type: pane
+          height: 5
+          border: single
+          title: " Stopped by you "
+          padding: [0, 1]
+          content:
+            - text: "Partial reply kept out of context. Provider cancellation unconfirmed."
+            - text: "Final usage unknown. No automatic retry."
+        - &back
+          type: bar
+          height: 1
+          left: " [bold]Enter[/bold] restore draft    Ctrl+P actions"
+          right: "Attempt 01 "
+  - name: incomplete
+    description: HTTP 200 without a terminal record leaves the same text unfinished.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *route
+        - *thread
+        - type: pane
+          height: 5
+          border: single
+          border_style: "fg:#ffcf80"
+          title: " Incomplete   /   connection ended "
+          padding: [0, 1]
+          content:
+            - text: "HTTP 200 arrived. The final record did not."
+            - text: "Final usage unknown. Partial reply kept out of context."
+            - text: "Restoring the draft sends nothing."
+        - *back
+  - name: complete
+    description: Wide view shows a completed answer and its cost calculation.
+    viewport: {cols: 132, rows: 20}
+    layout:
+      type: vertical
+      children:
+        - *header
+        - *route
+        - type: horizontal
+          flex: 1
+          children:
+            - type: vertical
+              flex: 1
+              children:
+                - type: pane
+                  flex: 1
+                  border: none
+                  padding: [1, 2]
+                  content:
+                    - *you
+                    - *question
+                    - *gap
+                    - *assistant
+                    - text: "Hello!"
+                    - *gap
+                    - text: "[fg:#9ece6a]Complete[/fg]   /   10 output tokens   /   50 tokens per second"
+                - type: pane
+                  height: 5
+                  title: " Next message "
+                  border: single
+                  border_style: "fg:accent"
+                  padding: [1, 1]
+                  content:
+                    - text: "[fg:accent]│[/fg]"
+            - type: pane
+              width: 52
+              border: single
+              title: " Turn 01   /   Sample rates "
+              padding: [1, 2]
+              content:
+                - text: "[bold]Final counts[/bold]                 tokens"
+                - text: "Input                         1,000"
+                - text: "  cached                        400"
+                - text: "Output                           10"
+                - *gap
+                - text: "[bold]Estimated usage[/bold]                 USD"
+                - text: "600 uncached               0.001200"
+                - text: "400 cached                 0.000200"
+                - text: " 10 output                 0.000060"
+                - text: "[fg:#ffcf80][bold]Total                     $0.001460[/bold][/fg]"
+                - *gap
+                - text: "Replay charge             $0.000000"
+                - text: "Account balance           unchecked"
+        - type: bar
+          height: 1
+          left: " [bold]Enter[/bold] review    Ctrl+P actions    Ctrl+N new    Ctrl+F history"
+          right: "1 prior turn   /   At end "
+  - name: compact
+    description: Narrow projection of incomplete. Preserve uncertainty and recovery.
+    viewport: {cols: 40, rows: 12}
+    layout:
+      type: pane
+      border: none
+      padding: [0, 1]
+      content:
+        - text: "[bold]OFFLINE REPLAY[/bold]              Temporary"
+        - text: "[fg:#ffcf80]CLOUD via daemon[/fg]           demo:cloud"
+        - *gap
+        - *question
+        - *prefix
+        - *gap
+        - text: "[bold]Incomplete[/bold]   /   No final record"
+        - text: "Usage unknown. No retry."
+        - text: "Partial reply outside context."
+        - *gap
+        - text: "Enter restore draft"
+        - text: "Ctrl+P actions"
+  - name: local
+    description: A separate synthetic local-only run with no cloud price.
+    layout:
+      type: vertical
+      children:
+        - *header
+        - type: bar
+          height: 1
+          left: " [fg:#9ece6a][bold]LOCAL ONLY[/bold][/fg]   demo:local"
+          right: "Temporary   /   No network "
+        - type: pane
+          flex: 1
+          border: none
+          padding: [1, 2]
+          content:
+            - *you
+            - *question
+            - *gap
+            - *assistant
+            - text: "Hello!"
+            - *gap
+            - text: "Complete   /   10 output tokens   /   50 tokens per second"
+        - type: pane
+          height: 4
+          title: " Local replay "
+          border: single
+          padding: [0, 1]
+          content:
+            - text: "Cloud disabled. Energy cost unmeasured."
+            - text: "1 prior turn in context."
+        - type: bar
+          height: 1
+          left: " [bold]Enter[/bold] play locally    Ctrl+P actions"
+          right: "At end "
