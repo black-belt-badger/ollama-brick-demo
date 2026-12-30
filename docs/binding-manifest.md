@@ -166,6 +166,14 @@ On Daemon Pause, the physical key `escape` sends `esc` and `x` sends `letter_x`.
 
 Keep the small traversal in this demo. The kit already serializes the scene and slot vocabulary, normalizes physical keys and constructs key entries with `bindEvent`. The demo chooses events, payloads, paste and presentation.
 
+### From replay actions to the chart and guide
+
+`Interaction.chart` starts in `DaemonDraft` and emits a flat state for each of the 17 route/page combinations. For each binding, `target` picks the next state and `effects` supplies ordered assignments for an external transition. Local Enter starts a reply immediately. Cloud Enter opens Review first; approval starts the reply. Starting sets the prefix and increments attempts. Complete appends the final delta, while Stopped and Incomplete retain the prefix. Each ending marks its flag before recalculating distinct-ending progress. Reset clears the reply and returns to Draft on the same route, preserving the attempts and flags.
+
+The guide projects the same `bindings route page` through `keyName` and `hint` into five reader-facing groups: cloud draft, local draft, review, choosing an ending and any result. Each row joins the ordered key/hint pairs in one cell. The Pause row offers `x drop`; the chart maps that key to the Incomplete result, and the guide explains EOF after HTTP 200 without a final record. The demo chooses those representative pages and explains the replay evidence. [Compiler](../design/Interaction.hs) · [Generated chart](generated/chat.scxml) · [Generated guide](generated/guide.md)
+
+Keep route selection, reply assembly, progress and reader wording here. The kit’s SCXML serializer already handles transition and assignment syntax, and its guide helpers render ordered bindings and Markdown tables. The inline prefix and delta in the guide prose could also use the existing `Guide.codeSpan` if fixture text needs backtick-aware formatting.
+
 ## Ownership of setup and terminal playback
 
 Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the Haskell-generated replay. Help works before setup, and playback works offline after setup.
