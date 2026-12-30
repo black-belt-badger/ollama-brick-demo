@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 helper=mockup/node_modules/@black-belt-badger/tui-mockup-kit/test/tmux.sh
 if [[ ! -f $helper ]]; then echo 'Run bash mockup/setup.sh first.' >&2; exit 1; fi
+bash "$(dirname "$helper")/player-startup.sh"
 source "$helper"
 terminal_test_init
 
@@ -23,9 +24,11 @@ play_cloud() {
   wait_for_text 'Hel'
 }
 
-start_player replay 132 20 "$@"
-wait_for_text 'Greet me in one word.'
-wait_for_text 'CLOUD via daemon'
+start_player replay 40 11 "$@"
+terminal_wait_for 'Resize to 40x12' 'Ctrl+C exits'
+terminal_check_takeover
+resize_preview 132 20
+terminal_wait_for 'OFFLINE REPLAY' 'CLOUD via daemon' 'Greet me in one word.' 'No request yet.' 'Tried 0/3'
 if [[ " $* " == *' --mono '* || -n ${NO_COLOR:-} ]]; then
   frame=$(capture_frame -e)
   if [[ "$frame" == *$'\033['* ]]; then echo 'Styled cells in monochrome mode' >&2; exit 1; fi

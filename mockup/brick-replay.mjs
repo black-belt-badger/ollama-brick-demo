@@ -35,6 +35,10 @@ for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
       else await compare();
     }
 
+    assert.equal(session.activeStateIds().at(-1), 'DaemonDraft');
+    assert.equal(session.snapshot().reply, '');
+    assert.equal(session.snapshot().attempts, 0);
+    assert.equal(session.snapshot().progress, 'Tried 0/3');
     await compare();
     for (const route of ['Daemon', 'Local', 'Direct']) {
       if (route !== 'Daemon') await key('tab');

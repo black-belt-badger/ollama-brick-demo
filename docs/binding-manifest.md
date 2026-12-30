@@ -323,3 +323,17 @@ shell terminal modes through the kit. Run `npm --prefix mockup test`,
 `stack test`, `bash mockup/terminal-test.sh --generated` and
 `node mockup/brick-replay.mjs` after setup and build.
 [Shared exit contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/d4a2288c28020c07b56f4d01985ff9046a3f3bba/README.md#normal-quit-and-ctrlc)
+
+### Starting the offline replay
+
+The native executable prints its overview with no arguments or with
+`--help`. Only `--replay` enters Brick. An unknown option prints usage to stderr and exits 1.
+`./play --generated` opens the reviewed mockup and `--check` validates the bundle headlessly.
+
+The initial scene is Daemon Draft. Before any keypress the prompt is already visible, the reply is empty, the attempt count is zero and the checklist reads `Tried 0/3`. The destination is the simulated cloud route via the daemon. The player test starts at 40×11 and grows the terminal to show the first Draft. The native trace checks the initial state against the same generated reference at all three supported layouts.
+
+These launch options and first-screen assertions belong to this demo. The kit
+tests terminal eligibility, mode changes, first-frame failure and restoration.
+Run `bash ci/verify.sh`, `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-replay.mjs` after setup.
+[Shared startup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/bd2e66e9aafc9ada47c3aaccacbdcaab84e0d20a/README.md#startup-and-the-first-frame)
