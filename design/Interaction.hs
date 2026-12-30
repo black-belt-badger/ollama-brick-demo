@@ -1,15 +1,20 @@
 {-# LANGUAGE GADTs #-}
-module Interaction (chart, manual, keyName, eventName, progress, flag) where
+module Interaction (chart, manual, keyName, eventName, physical, progress, flag) where
 
+import TUI.Mockup.Binding (PhysicalKey(..), keyLabel)
+import qualified TUI.Mockup.Guide as Guide
 import Data.Char (toLower)
 import Data.List (intercalate)
 import TUI.Mockup.SCXML (assign)
 import qualified TUI.Mockup.SCXML as XML
 import Model
 
+physical :: Key -> PhysicalKey
+physical (Letter c) = Literal c
+physical k = Named (show k)
+
 keyName, eventName :: Key -> String
-keyName (Letter c) = [c]
-keyName k = show k
+keyName = keyLabel . physical
 eventName (Letter c) = "letter_" ++ [c]
 eventName k = map toLower (keyName k)
 
@@ -67,9 +72,9 @@ manual = unlines $
   [ "# One reply, three endings", ""
   , "Run `./play` or `./play --mono` in a terminal at least 40 × 12."
   , "The prompt is fixed. Every route is a recording. Nothing is sent or saved.", ""
-  , "| Screen | Keys |", "| --- | --- |" ] ++
-  [ "| " ++ title ++ " | " ++ intercalate " · " ["`" ++ keyName k ++ "` " ++ hint cmd |
-      Bind k cmd <- bindings r page] ++ " |"
+  ] ++ Guide.table ["Screen", "Keys"]
+  [ [title, intercalate " · " [key ++ " " ++ effect |
+      (key, effect) <- Guide.bindingHints keyName hint (bindings r page)]]
   | (title, Scene r page) <- [("Cloud draft", Scene Daemon Draft), ("Local draft", Scene Local Draft),
                               ("Review", Scene Daemon Review), ("Choose an ending", Scene Daemon Pause),
                               ("Any result", Scene Daemon (Result Complete))] ] ++

@@ -1,5 +1,7 @@
 {-# LANGUAGE GADTs #-}
-module Model where
+module Model (module Model, BindingOf(..)) where
+
+import TUI.Mockup.Binding (BindingOf(..))
 
 -- A fixed teaching example. Routes are labels, never addresses to contact.
 data Route = Daemon | Local | Direct deriving (Eq, Show, Enum, Bounded)
@@ -63,7 +65,7 @@ data Action m where
   Quit :: Action m
 
 data Key = Enter | Esc | Tab | Letter Char deriving (Eq, Show)
-data Binding m = Bind Key (Action m)
+type Binding m = BindingOf Key (Action m)
 
 -- One definition drives the transition table, on-screen keys and help.
 bindings :: Route -> Page m -> [Binding m]

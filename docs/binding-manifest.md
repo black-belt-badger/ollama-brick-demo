@@ -149,3 +149,9 @@ four inspectable files. Keep the vocabulary small. Try a third task before
 publishing a library or adding a general expression language. This remains
 an offline pre-Brick experiment with fixed examples, a Node runtime and
 no persistence or service calls.
+
+## Ownership of the manifest and guide
+
+The replay model owns its key and action types, legal route/page combinations, named chart events and disabled paste. It selects the templates and slot sources for each of 17 scenes. The guide groups these into five reader-facing screen rows and gives each row a compact list of shortcuts. The explanation of finish, acknowledged stop, lost connection and reset comes from this demo.
+
+The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)
