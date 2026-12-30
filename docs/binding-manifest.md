@@ -306,3 +306,20 @@ attempt counter. The kit owns the shared dimension and input checks.
 
 Reproduce with `bash mockup/terminal-test.sh --generated` and
 `node mockup/brick-replay.mjs` after setup and build.
+
+### Quitting the replay
+
+Every route and page binds `q` to `Quit`. Its destination is `Nothing` in
+Brick and the chart’s final `closed` state in the generated player. This
+exits with status 0, including mid-reply. Escape has page-specific behavior.
+It returns from cloud Review to Draft and chooses Stopped at Pause. Stopped
+is a playable result page. Physical Ctrl+C exits with status 130 at Pause
+and below the minimum terminal size.
+
+The local chart and reducer suites exercise quit in all 17 playable scenes.
+The chart checks that quitting preserves the attempt and ending data. Terminal
+scenarios send `q` and Ctrl+C from Pause and verify the resulting status and
+shell terminal modes through the kit. Run `npm --prefix mockup test`,
+`stack test`, `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-replay.mjs` after setup and build.
+[Shared exit contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/d4a2288c28020c07b56f4d01985ff9046a3f3bba/README.md#normal-quit-and-ctrlc)

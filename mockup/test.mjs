@@ -123,3 +123,23 @@ test('one session can try all endings, repeat one and keep distinct progress', a
   assert.equal(fresh.snapshot().progress, 'Tried 0/3');
   assert.equal(fresh.snapshot().attempts, 0);
 });
+
+test('q quits on every playable route and page without recording an ending', async t => {
+  for (const [route, , tabs] of routes) {
+    const draft = Array(tabs).fill('tab');
+    const opened = [...draft, 'enter'];
+    const pause = route === 'Local' ? opened : [...opened, 'enter'];
+    const paths = [['Draft', draft], ['Pause', pause]];
+    if (route !== 'Local') paths.push(['Review', opened]);
+    for (const [key, ending] of endings) paths.push([ending, [...pause, key]]);
+    for (const [page, keys] of paths) {
+      const session = await start(t);
+      for (const key of keys) await press(session, key);
+      assert.equal(session.activeStateIds().at(-1), route + page);
+      const before = structuredClone(session.snapshot());
+      await press(session, 'q');
+      assert.equal(session.status, 'done', route + page);
+      assert.deepEqual(session.snapshot(), before);
+    }
+  }
+});

@@ -10,7 +10,7 @@ terminal_test_init
 # Normal replay screens must identify themselves as offline in the same frame.
 wait_for_text() {
   case "$1" in
-    status=*|'Resize to 40x12') terminal_wait_for "$1" ;;
+    'Resize to 40x12') terminal_wait_for "$1" ;;
     *) terminal_wait_for "$1" 'OFFLINE REPLAY' ;;
   esac
 }
@@ -80,8 +80,13 @@ wait_for_text 'LOCAL ONLY'
 send_keys Enter
 wait_for_text 'Choose an ending'
 send_keys q
-wait_for_text 'status=0'
-cmp "$terminal_tty_dir/before" "$terminal_tty_dir/after"
+terminal_wait_for_exit 0
+
+start_player paused 132 20 "$@"
+wait_for_text 'CLOUD via daemon'
+play_cloud
+send_keys C-c
+terminal_wait_for_exit 130
 
 terminal_check_small_interrupt 40 12 "$@"
 echo 'PASS all endings, route changes, paste, resize, quit, Ctrl+C and tty restoration'

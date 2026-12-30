@@ -10,11 +10,15 @@ step :: Replay -> Key -> IO Replay
 step s key = maybe (die ("Unexpected quit on " ++ show key)) pure (press key s)
 
 check :: Replay -> Route -> String -> String -> Int -> [Ending] -> IO ()
-check s route page response count seen = case scene s of
-  Scene r p -> unless (r == route && pageName p == page && reply p == response &&
-                        attempts s == count && tried s == seen) $
-    die ("Expected " ++ show (route,page,response,count,seen) ++
-         ", got " ++ show (r,pageName p,reply p,attempts s,tried s))
+check s route page response count seen = do
+  case scene s of
+    Scene r p -> unless (r == route && pageName p == page && reply p == response &&
+                          attempts s == count && tried s == seen) $
+      die ("Expected " ++ show (route,page,response,count,seen) ++
+           ", got " ++ show (r,pageName p,reply p,attempts s,tried s))
+  case press (Letter 'q') s of
+    Nothing -> pure ()
+    Just _ -> die ("Expected q to quit on " ++ show route ++ " " ++ page)
 
 main :: IO ()
 main = forM_ [(Daemon,0), (Local,1), (Direct,2)] $ \(r,tabs) -> do
@@ -37,9 +41,6 @@ main = forM_ [(Daemon,0), (Local,1), (Direct,2)] $ \(r,tabs) -> do
       check result r (show e) response (count+1) seen'
       ignored <- foldM step result [Tab, Esc, Letter 'x']
       check ignored r (show e) response (count+1) seen'
-      case press (Letter 'q') result of
-        Nothing -> pure ()
-        Just _ -> die "Result did not quit"
       reset <- step result Enter
       check reset r "Draft" "" (count+1) seen'
       putStrLn ("PASS " ++ show r ++ " / " ++ show e ++ ", attempt " ++ show (count+1))

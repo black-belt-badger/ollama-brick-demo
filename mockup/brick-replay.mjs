@@ -79,6 +79,15 @@ for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
       sendKey('ctrl+c');
       await waitForExit(130, 'interrupt');
       console.log('PASS paste, resize, preserved Pause and interrupt');
-    } else await key('q');
+    } else {
+      await key('enter');
+      await key('enter');
+      assert.equal(session.activeStateIds().at(-1), 'DaemonPause');
+      if (width === 40) await key('q');
+      else {
+        sendKey('ctrl+c');
+        await waitForExit(130, 'Ctrl+C in Pause');
+      }
+    }
   });
 }
