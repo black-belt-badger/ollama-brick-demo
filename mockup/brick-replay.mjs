@@ -60,6 +60,8 @@ for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
       paste('qx');
       await key('enter');
       await key('enter');
+      // The decoder recognizes these keys. Pause binds none of them.
+      for (const ignored of ['up', 'backspace', 'tab']) await key(ignored);
       resize(30, 8);
       await waitFor(f => assert.match(f, /Resize to 40x12/), 'resize below minimum');
       sendKey('x'); // ignored below minimum

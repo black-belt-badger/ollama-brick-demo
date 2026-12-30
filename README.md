@@ -24,11 +24,13 @@ All three routes use a fixed recording. Set `NO_COLOR=1` for monochrome.
 The [Haskell design](design/Model.hs) supplies each page’s keys, action
 destinations, reply fragments and sample prices. The [native session](app/Replay.hs)
 uses that design to advance, count attempts and remember distinct endings.
-The [Brick adapter](app/ReplayApp.hs) translates Vty keys and draws the
+The [Brick adapter](app/ReplayApp.hs) uses the decoded keys and draws the
 conversation. The [generated mockup](docs/binding-manifest.md#pre-brick-baseline)
 remains the reference for what readers see and can do.
 
 Replay passes its route and page bindings to the kit’s ordered lookup, using typed key equality. An unbound key keeps the session open. The local reducer applies the destination, counts attempts, records distinct endings and handles quit. [Binding lookup contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/b9624a18b18f6ca3f2fe2a6e24b1cdf166b8c64b/README.md#applying-typed-bindings-in-a-native-reducer)
+
+The adapter translates decoded Enter, Escape, Tab and literal characters into replay keys. Tab switches routes only in Draft. Navigation keys and bracketed paste leave the replay alone. [Vty decoding contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/4c6e73dfd3a37134e71ccf23f7fc35e33bbba227/README.md#from-vty-input-to-a-physical-key)
 
 The shared Brick runner handles resize, monochrome mode, bracketed paste setup and exit. Replay sets its 40×12 minimum, ignores paste and maps physical keys to route and ending actions. The reply, cost evidence, checklist and responsive panes belong to this demo. [Adapter comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/7021dde5b549722432a84b0e24463a9b2a2a9ade/README.md#native-brick-adapters)
 

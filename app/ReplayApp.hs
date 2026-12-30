@@ -4,7 +4,7 @@ module ReplayApp (runReplay) where
 import Brick hiding (Result)
 import Brick.Widgets.Border (borderWithLabel)
 import Data.List (intercalate)
-import qualified Graphics.Vty as V
+import TUI.Mockup.Binding (PhysicalKey(..))
 import qualified TUI.Mockup.Brick as Terminal
 import Interaction (progress)
 import Model
@@ -27,15 +27,16 @@ runReplay = Terminal.runTerminal terminal initial
       }
 
 handle :: Terminal.Input -> Replay -> Maybe Replay
-handle (Terminal.KeyPress k) s = maybe (Just s) (\key -> press key s) (physical k)
+handle (Terminal.KeyPress k) s = maybe (Just s) (\key -> press key s) (Terminal.decodeVtyKey k >>= replayKey)
 handle (Terminal.Paste _) s = Just s
 
-physical :: V.Key -> Maybe Key
-physical V.KEnter = Just Enter
-physical V.KEsc = Just Esc
-physical (V.KChar '\t') = Just Tab
-physical (V.KChar c) = Just (Letter c)
-physical _ = Nothing
+-- Only these physical keys have a representation in the replay model.
+replayKey :: PhysicalKey -> Maybe Key
+replayKey (Literal c) = Just (Letter c)
+replayKey (Named "Enter") = Just Enter
+replayKey (Named "Esc") = Just Esc
+replayKey (Named "Tab") = Just Tab
+replayKey _ = Nothing
 
 draw :: (Int, Int) -> Replay -> View
 draw bounds replay = case scene replay of
