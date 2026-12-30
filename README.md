@@ -1,6 +1,7 @@
 # Ollama Brick demo
 
 Build the demo and regenerate its four design artifacts with `make build`. The generator and terminal player use the same pinned revision of [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Each demo owns its Haskell design and acceptance tests. Playback uses the checked-in bundle.
+The [shared generator comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/ab6fd38219fd9ff272871708d57ed805bea7ee96/README.md#comparison-at-extraction) records which Studio and SCXML rules the kit owns. Route review, reply fragments and ending progress live in this demo.
 
 Try a recorded conversation in your terminal. Choose how it ends and
 compare what the client can know in each case. The mockup runs offline
