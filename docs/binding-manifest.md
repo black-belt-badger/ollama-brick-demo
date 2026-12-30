@@ -156,6 +156,16 @@ The replay model owns its key and action types, legal route/page combinations, n
 
 The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)
 
+### From replay bindings to scenes
+
+`bindingsJSON` maps over the model’s `Scene route page` values. Daemon and Direct each have six playable scenes; Local has five because it skips cloud review. For each of the 17 scenes, the model supplies available keys and its chart name. `Interaction.physical` adapts the closed replay key type to the kit’s `PhysicalKey`, and the local `eventName` supplies the chart event. [Replay projection](../design/Bindings.hs) · [Scene and action model](../design/Model.hs) · [Chart mapping](../design/Interaction.hs)
+
+On Daemon Pause, the physical key `escape` sends `esc` and `x` sends `letter_x`. The chart selects Stopped or Incomplete. The replay manifest sends no key payloads and ignores paste in every scene. Filing Find uses that same physical Esc spelling with a different event, and accepts text input.
+
+`Studio.views` supplies the ordered wide, standard and compact views. All 51 entries have scene-and-size-specific template names. Each binds progress, the compact view always binds reply text, and the wide view binds a flag for each ending. Standard and wide views bind reply text on pages with a nonempty modeled reply. These slots and the available route/page combinations belong to Ollama. [View projection](../design/Studio.hs) · [Generated manifest](generated/bindings.json)
+
+Keep the small traversal in this demo. The kit already serializes the scene and slot vocabulary, normalizes physical keys and constructs key entries with `bindEvent`. The demo chooses events, payloads, paste and presentation.
+
 ## Ownership of setup and terminal playback
 
 Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the Haskell-generated replay. Help works before setup, and playback works offline after setup.
