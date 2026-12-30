@@ -47,6 +47,7 @@ for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
           await key('enter');
         }
         assert.equal(session.activeStateIds().at(-1), route + 'Pause');
+        if (width === 132) paste('xq\t\r\x03');
         await key(k);
         assert.equal(session.activeStateIds().at(-1), route + ending);
         await key('x');        // a result cannot consume another fragment

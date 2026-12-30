@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { displayLines } from '@black-belt-badger/tui-mockup-kit';
 import { loadTestBundle } from '@black-belt-badger/tui-mockup-kit/testing';
 
-const { start, press, project, assertFrame, assertStudioSnapshot } =
+const { manifest, start, press, project, assertFrame, assertStudioSnapshot } =
   await loadTestBundle(new URL('../docs/generated/bindings.json', import.meta.url));
 
 const sizes = [[40, 12], [80, 16], [132, 20]];
@@ -18,7 +18,11 @@ const endings = [
   ['x', 'Incomplete', 'Hel', 'HTTP 200, then EOF.'],
 ];
 
-function inspect(s, name, ...labels) {
+async function inspect(s, name, ...labels) {
+  assert.equal(manifest.scenes.find(scene => scene.state === name).paste, 'ignore');
+  const before = structuredClone(s.snapshot());
+  for (const key of ['q', 'x']) await press(s, key, { paste: true });
+  assert.deepEqual(s.snapshot(), before);
   assert.equal(s.activeStateIds().at(-1), name);
   for (const [width, height] of sizes) {
     const { screen, lines } = assertFrame(s, width, height);
@@ -35,14 +39,14 @@ for (const [route, destination, tabs] of routes) {
     test(route + ' / ' + ending, async t => {
       const s = await start(t);
       for (let i = 0; i < tabs; i++) await press(s, 'tab');
-      inspect(s, route + 'Draft', destination, 'Tab route', 'Tried 0/3');
+      await inspect(s, route + 'Draft', destination, 'Tab route', 'Tried 0/3');
       await press(s, 'enter');
       if (route !== 'Local') {
-        inspect(s, route + 'Review', destination, '$0.002300', 'Esc back');
+        await inspect(s, route + 'Review', destination, '$0.002300', 'Esc back');
         assert.equal(s.snapshot().attempts, 0);
         await press(s, 'enter');
       }
-      inspect(s, route + 'Pause', destination, 'Hel', 'Choose an ending', 'Enter finish', 'Esc stop', 'x drop');
+      await inspect(s, route + 'Pause', destination, 'Hel', 'Choose an ending', 'Enter finish', 'Esc stop', 'x drop');
       await press(s, key);
       const data = s.snapshot();
       assert.equal(data.reply, reply);
@@ -50,7 +54,7 @@ for (const [route, destination, tabs] of routes) {
       assert.equal(data['tried' + ending], 1);
       const cost = ending !== 'Complete' ? 'Usage unknown' :
         route === 'Local' ? 'energy cost unmeasured' : '$0.001460';
-      inspect(s, route + ending, destination, evidence, cost, reply, 'Tried 1/3', 'Enter reset');
+      await inspect(s, route + ending, destination, evidence, cost, reply, 'Tried 1/3', 'Enter reset');
       for (const size of sizes) {
         const grid = displayLines(project(s, ...size), true).join('\n');
         const wideComplete = size[0] === 132 && ending === 'Complete';
@@ -97,7 +101,7 @@ test('back, ignored input and resizing preserve the session', async t => {
   }
   assert.deepEqual(s.snapshot(), before);
   await press(s, 'escape');
-  inspect(s, 'DaemonDraft', 'Tried 0/3', 'No request yet.');
+  await inspect(s, 'DaemonDraft', 'Tried 0/3', 'No request yet.');
   assert.equal(s.snapshot().attempts, 0);
 });
 

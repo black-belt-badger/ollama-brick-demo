@@ -42,8 +42,8 @@ send_keys Tab
 wait_for_text 'CLOUD via daemon'
 
 play_cloud
-# If bracketed paste leaks through as keystrokes, q will terminate the player.
-paste_text 'q'
+# Only the real Enter below may finish this attempt.
+paste_text $'xq\t\r\003'
 send_keys Enter
 wait_for_text 'Hello!'
 wait_for_text '$0.001460'

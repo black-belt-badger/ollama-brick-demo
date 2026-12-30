@@ -273,3 +273,18 @@ The terminal test sources `test/tmux.sh` from the installed kit. The kit starts 
 ## JavaScript player tests
 
 The kit checks viewport selection across authored boundaries, projection without session changes, unmapped input and independent sessions. Its test helpers load the board named by the manifest, check exact viewport and monochrome cells, and compare projections with independently compiled Studio snapshots. The replay tests select the routes and endings, compare the visited screens with their Studio references and check replies, costs, ignored shortcuts and progress across attempts. Run both layers with `npm --prefix mockup test` after setup.
+
+### Paste throughout replay
+
+All 17 replay scenes declare `paste: "ignore"`. The native adapter returns
+the current replay for every `Paste` input. It never interprets the bytes as
+a route change, approval, ending, reset or quit. The route tests paste `qx`
+one character at a time in each reachable scene and compare the chart data
+and active leaf. The terminal checks paste `x`, `q`, Tab, Return and a literal
+Ctrl+C during Pause. The next real key still chooses the ending, with its
+usual reply, usage evidence and attempt count.
+
+Run `npm --prefix mockup test`, `bash mockup/terminal-test.sh --generated`
+and `node mockup/brick-replay.mjs`. The shared tests cover the manifest
+dispatcher and delivery of a Vty paste to the native callback.
+[Kit paste contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/e981da42e769e226e9c8b5475718761ef61f322b/README.md#bracketed-paste-from-the-terminal-to-the-app)
