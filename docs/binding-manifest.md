@@ -174,6 +174,18 @@ The guide projects the same `bindings route page` through `keyName` and `hint` i
 
 Keep route selection, reply assembly, progress and reader wording here. The kit’s SCXML serializer already handles transition and assignment syntax, and its guide helpers render ordered bindings and Markdown tables. The inline prefix and delta in the guide prose could also use the existing `Guide.codeSpan` if fixture text needs backtick-aware formatting.
 
+### From replay scenes to Studio layouts
+
+`Studio.board` traverses the model’s 17 route/page scenes and emits three templates per scene. `viewName` gives the board and manifest the same identifiers. The board presents standard, wide and compact variants in that order. `views` gives the player wide-first priority so each terminal gets the largest authored variant that fits. [Layout generator](../design/Studio.hs) · [Generated board](generated/chat.tui.yaml)
+
+| Authored viewport | What the reader sees |
+| --- | --- |
+| Standard, 80×16 | Route and offline bars, conversation, a pane of page-specific notes and a progress bar with key hints. |
+| Wide, 132×20 | The standard composition gains a 48-column inspector. Its contents depend on the scene: route and sample rates at review, stream evidence at pause, final counters or unknown usage at a result, and flags for endings tried. |
+| Compact, 40×12 | Short notes accompany the prompt, reply and page heading in one pane. Two footer bars keep choices readable with the offline status visible. |
+
+Studio renders fixture examples. Manifest slots update the progress bar in every variant, the reply in compact or reply-bearing views, and the ending flags in wide views. Route labels, colors, offline wording, estimated costs and the distinction between Stopped and Incomplete belong to Ollama. A filing comparison pane would require a different layout and slot policy. [Replay manifest](generated/bindings.json)
+
 ## Ownership of setup and terminal playback
 
 Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the Haskell-generated replay. Help works before setup, and playback works offline after setup.
