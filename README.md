@@ -114,6 +114,8 @@ and 132×20. It allows each renderer to place its own borders and spacing.
 The stop is an acknowledged stop in a recording. The original study’s
 late-final-record race remains a separate test for any future live adapter.
 
+The pure suite keeps its own `step` because `Nothing` is a failure while advancing and the expected outcome when quitting. Its `check` compares the typed scene, reply, attempts and distinct endings across resets. `foldM` already handles the shared work of sequencing keys. [Pure test comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/b7672056bef724439911a272bf77e6bde03a5163/README.md#pure-haskell-reducer-tests)
+
 The [build and verification handoff](docs/player.md#build-and-verification-handoff) records which parts of this replay's build Common tooling should take over.
 
 [Setup and terminal playback ownership](docs/binding-manifest.md#ownership-of-setup-and-terminal-playback) covers the shared launcher, local defaults and cross-demo test command.
