@@ -515,7 +515,7 @@ passed all nine route/ending combinations at three sizes in color and with `NO_C
 
 ## Controlling stdin closes during cleanup
 
-Stack and npm pin `tui-mockup-kit` at `63dd7a98b7f0e843f1772045d34398ed155f023f`,
+The controlling-stdin tests used `tui-mockup-kit` at `63dd7a98b7f0e843f1772045d34398ed155f023f`,
 which adds the symmetric regression for the existing Brick runner.
 On Linux 6.12.122, the installed `ollama-brick-demo --replay` reached
 paused Local replay (`Choose an ending`) on two separate 132×20 PTYs. The supervisor verified in
@@ -539,3 +539,35 @@ Haskell tests and built the source distribution. `npm --prefix mockup test`
 and `bash mockup/terminal-test.sh --generated` passed. `node mockup/brick-replay.mjs`
 passed all nine route/ending combinations at three sizes in color and with `NO_COLOR=1`
 (54 comparisons against the generated reference).
+
+## Inherited SIGHUP in both PTY close orders
+
+Stack and npm pin `tui-mockup-kit` at `ea7f8b930bbd451b8073a481943fb0fefa7ebade`.
+On Linux 6.12.122, the installed `ollama-brick-demo --replay`
+entered paused Local replay (`Choose an ending`) on separate 132×20 input and output PTYs.
+GNU `env` set the child's SIGHUP policy before exec. The parent tested stdin-first
+and stdout-first disconnects with either PTY as the foreground controlling terminal.
+
+| SIGHUP at exec | Controlling PTY closed first | Controlling PTY closed second | Normal exits with 129 |
+|---|---|---|---:|
+| Blocked, default handler | Default | Ignore | 160/160 |
+| Unblocked, ignored | Ignore | Ignore | 160/160 |
+| Blocked and ignored | Ignore | Ignore | 160/160 |
+
+The middle columns give the handler observed during executable cleanup. In half
+the runs, a timing hook paused the process before main to verify its inherited
+mask and handler in `/proc`, then again after the real cleanup `sigaction`.
+The parent verified the installed handler, closed the second master and released
+the child. In the other half it closed both masters back-to-back with the
+executable running normally. Each combination ran 20 times. All 480 children
+exited within eight seconds with empty stderr. The parent observed raw wait
+status 33024 (`WIFEXITED` true, `WEXITSTATUS` 129) every time.
+With the previous `63dd7a9` executable, the same handler check detected a return
+to default when SIGHUP started ignored and controlling stdin closed first.
+[Shared lifecycle contract and regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/ea7f8b930bbd451b8073a481943fb0fefa7ebade/README.md#inherited-sighup-on-brick-disconnect)
+
+`bash ci/verify.sh` regenerated the layout, SCXML, bindings and guide byte-for-byte,
+passed the Haskell tests and built the source distribution. `npm --prefix mockup test`
+and `bash mockup/terminal-test.sh --generated` passed. Against the generated
+reference, `node mockup/brick-replay.mjs` passed in color and with `NO_COLOR=1`
+for all three endings on Daemon, Local and Direct at 40×12, 80×16 and 132×20 (54 comparisons).
