@@ -1,10 +1,15 @@
 // Feed physical keys to Brick and project the same session through the generated bundle.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createBrickRunner } from '@black-belt-badger/tui-mockup-kit/testing/brick';
 
+const root = fileURLToPath(new URL('../', import.meta.url));
+execFileSync('stack', ['exec', '--', 'bash', 'mockup/terminal-test.sh', '--suspend-runner', 'ollama-brick-demo', '--replay'],
+  { cwd: root, stdio: 'inherit' });
+
 const runBrick = await createBrickRunner({
-  root: fileURLToPath(new URL('../', import.meta.url)), executable: 'ollama-brick-demo', args: ['--replay'],
+  root, executable: 'ollama-brick-demo', args: ['--replay'],
 });
 
 // Ignore box drawing and alignment. Preserve every visible phrase and its multiplicity.

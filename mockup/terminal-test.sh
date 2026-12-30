@@ -4,10 +4,41 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 helper=mockup/node_modules/@black-belt-badger/tui-mockup-kit/test/tmux.sh
 if [[ ! -f $helper ]]; then echo 'Run bash mockup/setup.sh first.' >&2; exit 1; fi
-bash "$(dirname "$helper")/player-startup.sh"
-bash "$(dirname "$helper")/player-runtime.sh"
 source "$helper"
 terminal_test_init
+
+check_suspend() {
+  start_terminal suspend-paused 132 20 --job-control "$@"
+  terminal_wait_for 'Tried 0/3'
+  send_keys Tab Enter
+  terminal_wait_for 'LOCAL ONLY' 'Choose an ending'
+  send_keys Enter
+  terminal_wait_for 'Hello!' 'Tried 1/3'
+  send_keys Enter Enter
+  terminal_wait_for 'LOCAL ONLY' 'Choose an ending' 'Hel' 'Tried 1/3'
+  for trigger in key signal; do
+    terminal_suspend "$trigger"
+    if [[ $trigger == key ]]; then resize_preview 40 12; else resize_preview 132 20; fi
+    terminal_foreground
+    terminal_wait_for 'LOCAL ONLY' 'Choose an ending' 'Hel' 'Tried 1/3'
+    terminal_check_takeover
+  done
+  paste_text x
+  send_keys Escape
+  terminal_wait_for 'Stopped by you' 'Tried 2/3'
+  send_keys q
+  terminal_wait_for_exit 0
+  echo 'PASS paused local replay, partial reply and endings checklist survive both stops'
+}
+
+if [[ ${1:-} == --suspend-runner ]]; then
+  shift
+  check_suspend "$@"
+  exit 0
+fi
+bash "$(dirname "$helper")/player-startup.sh"
+bash "$(dirname "$helper")/player-runtime.sh"
+check_suspend ./play "$@"
 
 # Normal replay screens must identify themselves as offline in the same frame.
 wait_for_text() {

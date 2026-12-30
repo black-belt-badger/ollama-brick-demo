@@ -364,3 +364,19 @@ terminal suite and `node mockup/brick-replay.mjs`. All nine route/ending
 combinations passed at three sizes in color and monochrome. Both attached
 signals also passed through `./play --generated` and the installed `--replay`
 executable with the expected exit status and restored tmux pane.
+
+## Suspend and resume
+
+Pause a local replay on attempt two after completing the first ending. The same
+scenario runs against the generated player and the native executable. Ctrl+Z
+returns the tty to the shell. Resize there and run `fg`. Repeat with an
+external SIGTSTP. At 40 and 132 columns the local route, partial reply `Hel` and\n`Tried 1/3` survive. A pasted `x` is ignored, and Esc selects Stopped\nand advances the checklist to `Tried 2/3`.
+
+The kit owns the tty, stop status, paste mode and redraw checks. The demo owns
+the session assertions in `mockup/terminal-test.sh`. Its native comparison
+suite calls the same scenario. [Shared job-control contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/7b3c00b8926af0d9991aa49134db56ebab50f79b/README.md#suspending-a-foreground-job-and-resuming-it)
+
+Verified with `bash ci/verify.sh`, `npm --prefix mockup test`, the generated
+terminal suite and `node mockup/brick-replay.mjs`. All nine route/ending combinations
+passed on Brick at three sizes in color and monochrome. The peer installation
+also ran this demo's generated terminal scenario in monochrome.
