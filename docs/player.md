@@ -90,3 +90,13 @@ work=$(mktemp -d)
 mockup/.studio/bin/tui.js screenshot docs/generated/chat.tui.yaml --state DaemonPauseWide -o "$work/pause.svg"
 gdk-pixbuf-thumbnailer -s 1452 "$work/pause.svg" docs/generated/pause.png
 ```
+
+## Build and verification handoff
+
+The replay generator takes one output-directory argument. Its four owned paths under `docs/generated/` are `chat.tui.yaml`, `chat.scxml`, `guide.md` and `bindings.json`. The adjacent `pause.png` is a reviewed illustration. Today the Makefile stages the four text files and CI copies the reviewed directory, updates it and compares the two versions.
+
+Common tooling #48 should take over fresh staging, exact inventory checks and updating the four files. The demo keeps `make build` and declares `ollama-brick-demo-generate` as its generator. CI should use the read-only check once the tool is delivered. In a disposable copy, the current CI detected a stale guide after rewriting it and accepted an unexpected fifth generator output. [Generation issue #48](https://github.com/black-belt-badger/haskell-verification-tools/issues/48)
+
+For #49, give the verifier the actual source archive from `stack sdist` and the same four paths. It should compare the original archive members with fresh output from the generator built inside the extracted package. We verified this positive case locally. The current workflow creates the archive but does not run that comparison. [Archive verification issue #49](https://github.com/black-belt-badger/haskell-verification-tools/issues/49)
+
+Ollama keeps the `x` to `z` rebinding trial, duplicate-key and wrong-mode failures, route approval, cost evidence, ending counters and tmux assertions. The kit owns its reusable contract tests. The identical playback setup and cross-demo tmux launcher are separate from the generation and archive issues. [Cross-demo evidence and adoption sequence](https://github.com/black-belt-badger/sec-edgar-brick-demo/blob/6139f1be5276e81ad108271e3f97fb05231ce49a/docs/build-verification-handoff.md)
