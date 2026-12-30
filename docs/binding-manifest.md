@@ -77,22 +77,13 @@ from their own chart compiler. No transition target appears in the manifest.
 
 ## Applying the binding contract
 
-The library maintains the [version 1 contract](https://github.com/black-belt-badger/tui-mockup-kit/tree/85f1a4ff47f53ad35587ab37557ef3099cb4e2e5#binding-manifest-v1). It defines input dispatch, viewport selection and each supported slot.
+The generated replay manifest joins `chat.scxml` to `chat.tui.yaml`. Daemon and Direct each have a draft, review, pause and three result scenes. Local skips review, giving 17 playable scenes in total. All 17 ignore bracketed paste and omit `sendKey`. Typed shortcuts dispatch named events without character payloads. [Generated manifest](generated/bindings.json) · [Version 1 player contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/829d9bf86bad03f7c4f011607817a4f0bac8b0da/README.md#binding-manifest-v1)
 
-For example, compact Find selects a card by `selected`, retains items tagged
-`keepOnFind` and appends `compactFind`. It fills the input from `query` and,
-on a miss, changes the hint. The YAML supplies even the spacer. Ollama's
-wide pause needs only `right`, `text` and three `flag` slots. The price and
-the meaning of an incomplete response stay in the Haskell design.
+**Follow a dropped reply.** In `DaemonPause`, typing x sends `letter_x`. Pasting x leaves the paused session alone. The chart chooses `DaemonIncomplete`, keeps the partial reply, sets `triedIncomplete` and updates `progress`. Esc in the same scene sends `esc` and reaches the stopped ending instead. What counts as a stop or a lost connection belongs to the replay design. [Replay chart](generated/chat.scxml)
 
-These are local conventions. Studio still renders its static examples
-independently. The manifest contains no code, general expressions or
-module paths. **Use trusted local bundles only.** SCXML still evaluates
-ECMAScript expressions. The preflight restricts elements to the examples'
-single-leaf vocabulary and checks references, key/event coverage, slot
-types and viewport ordering. It runs a disposable chart and renders
-sample layouts. It cannot prove a guard correct, verify every future
-snapshot or establish that a bundle is safe to run.
+**Read that result at two sizes.** In the wide view, `right` fills the counter from `progress`, `text` fills the response from `reply`, and three `flag` slots select the authored checked labels for the endings tried. At 40×12 the compact view shows the counter and reply. Resizing reuses the same session and keeps the ending flags. Each scene names its own wide, standard and compact templates, giving 51 entries and 51 distinct names. Cost and usage explanations are authored in the board. The player projects the five named data fields and has no billing rule. [Studio board](generated/chat.tui.yaml)
+
+The demo owns route choices, ending semantics, progress assignments, fixture costs and which evidence appears at each size. From this checkout, `./play --generated --check` preflights the generated bundle and `npm --prefix mockup test` exercises all nine route/ending combinations. [Haskell projection](../design/Bindings.hs) · [Replay tests](../mockup/test.mjs)
 
 ## Reproduce the checks
 
