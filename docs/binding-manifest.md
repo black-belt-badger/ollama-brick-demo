@@ -110,6 +110,14 @@ The board contains 51 named layouts. Each of the 17 route/page scenes has three 
 
 Replay’s board has no top-level `player` fragment map. Its Haskell generator places evidence, example costs, route labels and both versions of each checklist label directly in the applicable templates. Manifest slots address nodes in the selected layout and read `reply`, `progress` and the ending flags from the chart. At 132×15 an incomplete daemon replay still uses compact, at 132×19 it uses standard, and at 132×20 it adds the inspector. The partial reply `Hel` and progress `Tried 1/3` survive all three projections. The demo owns the evidence and controls that remain visible at each size. [Layout generator](../design/Studio.hs) · [Slot declarations](../design/Bindings.hs) · [Rendered replay tests](../mockup/test.mjs)
 
+## Reading the generated replay guide
+
+Run `./play --help` or `./play --generated --help` to read *One reply, three endings*. Both select `docs/generated/guide.md` in this repository. The 40×12 minimum in the guide applies to playing the recording. Help also works as ordinary redirected output before player setup. [Generated guide](generated/guide.md)
+
+The guide reduces 17 playable states to five rows that answer what the reader can do next. Cloud draft and Local draft get separate rows because Enter opens Review on a cloud route and starts playback on Local. All three result pages share the same reset and quit keys. Between them, the Review and Choose an ending rows explain how to start once and how to finish, stop or drop.
+
+The prose gives those shortcuts meaning. The recording pauses at `Hel`. Finishing appends `lo!` once, stopping models an acknowledged reader stop, and dropping models EOF after HTTP 200 without a final record. Reset preserves the route and the number of distinct endings tried. `Interaction.manual` chooses the representative pages and explains the outcomes using the fixture fragments. The model supplies the ordered bindings. The kit formats the Markdown and the launcher prints it. [Guide generator](../design/Interaction.hs) · [Rebinding check](../design/check.sh)
+
 ## Reproduce the checks
 
 Run in either checkout after setup. Stack is needed for generation and
