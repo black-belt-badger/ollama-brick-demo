@@ -84,3 +84,5 @@ a source distribution. Edit `package.yaml` and commit the regenerated Cabal
 file and Stack lock alongside it.
 
 The [build and verification handoff](docs/player.md#build-and-verification-handoff) records which parts of this replay's build Common tooling should take over.
+
+[Setup and terminal playback ownership](docs/binding-manifest.md#ownership-of-setup-and-terminal-playback) covers the shared launcher, local defaults and cross-demo test command.

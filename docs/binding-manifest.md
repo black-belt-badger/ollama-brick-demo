@@ -155,3 +155,11 @@ no persistence or service calls.
 The replay model owns its key and action types, legal route/page combinations, named chart events and disabled paste. It selects the templates and slot sources for each of 17 scenes. The guide groups these into five reader-facing screen rows and gives each row a compact list of shortcuts. The explanation of finish, acknowledged stop, lost connection and reset comes from this demo.
 
 The kit supplies the typed binding pair, physical key spelling, manifest JSON serializer, and Markdown code-span and table rendering. The generator produces each artifact directly from the Haskell design. [Comparison and shared API](https://github.com/black-belt-badger/tui-mockup-kit/blob/554c0eacfb41bcc8f5cadf63bf68789414eb31b8/README.md#generating-binding-manifests-and-user-guides)
+
+## Ownership of setup and terminal playback
+
+Run `bash mockup/setup.sh` once. The demo installs its locked npm dependencies and delegates the pinned Studio build to the installed kit. Run `./play` to open the Haskell-generated replay. Help works before setup, and playback works offline after setup.
+
+The kit maintains the flags, help selection and player launch in `cli/play`. This repo checks in the kit's standalone launcher at `./play` so a fresh clone can read its guides immediately. When upgrading the kit, copy `mockup/node_modules/@black-belt-badger/tui-mockup-kit/cli/play` to `play` and preserve its executable bit. The npm suite checks the two files for equality.
+
+The local `mockup/check-shared.sh` calls the kit's cross-demo harness with this installation and the peer checkout. The kit stages the peer's four files and runs the peer's terminal scenario. This demo owns its dependency pins, default bundle, guides, fixtures and route, cost and ending assertions in `mockup/terminal-test.sh`. [Kit launcher contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/cab03712970ff7b28936dd0060aaa91ba419c4bb/README.md#installing-and-launching-a-demo)
