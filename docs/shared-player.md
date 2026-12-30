@@ -42,7 +42,7 @@ Pressing `x` must produce exactly one observation of an incomplete stream.
 | [Model](../design/Model.hs) | The reading phase allows `End Incomplete`. The draft and review phases do not. |
 | [Interaction compiler](../design/Interaction.hs) | Encode the event as `letter_x`. Choose `DaemonIncomplete`. Record that ending and leave the reply untouched. |
 | Common terminal loop | Decode the physical key, reject bracketed paste under the replay policy, serialize delivery and await settlement. |
-| [Manifest-driven player](../mockup/preview.mjs) | Read the new leaf and snapshot. Select `DaemonIncompleteWide`, `DaemonIncomplete` or `DaemonIncompleteCompact`. Fill the slots and checklist. |
+| [Manifest-driven player](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/player/preview.mjs) | Read the new leaf and snapshot. Select `DaemonIncompleteWide`, `DaemonIncomplete` or `DaemonIncompleteCompact`. Fill the slots and checklist. |
 | [Studio layout](../design/Studio.hs) | Show HTTP 200, missing terminal evidence, unknown usage and the reset key. Preserve the fragment. |
 
 Sending EDGAR's `char` event with payload `x` leaves the chat paused.

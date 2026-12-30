@@ -1,5 +1,7 @@
 # Ollama Brick demo
 
+Build the demo and regenerate its four design artifacts with `make build`. The generator and terminal player use the same pinned revision of [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Each demo owns its Haskell design and acceptance tests. Playback uses the checked-in bundle.
+
 Try a recorded conversation in your terminal. Choose how it ends and
 compare what the client can know in each case. The mockup runs offline
 with a fixed prompt. It needs no model, credentials or Ollama installation.

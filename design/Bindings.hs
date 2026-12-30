@@ -2,7 +2,7 @@
 module Bindings (bindingsJSON) where
 
 import Interaction (eventName)
-import Manifest (KeySpec(..), SceneSpec(..), manifest)
+import TUI.Mockup.Manifest (KeySpec(..), SceneSpec(..), manifest)
 import Model
 import Studio (views)
 

@@ -21,7 +21,7 @@ The route and page together identify a scene.
 | [Studio.hs](../design/Studio.hs) and the model | [TUI Studio YAML](generated/chat.tui.yaml) | TUI Studio paints the selected layout and its key hints. |
 | [Interaction.hs](../design/Interaction.hs) and the model | [SCXML](generated/chat.scxml) | The interpreter owns the active scene, reply, attempts and endings tried. |
 | The same bindings and hints | [Key guide](generated/guide.md) | `./play --help` works before installation. |
-| [Bindings.hs](../design/Bindings.hs) and [Manifest.hs](../design/Manifest.hs) | [Binding manifest](generated/bindings.json) | The common player maps keys, chooses a view and fills its slots. |
+| [Bindings.hs](../design/Bindings.hs) and [Manifest.hs](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/src/TUI/Mockup/Manifest.hs) | [Binding manifest](generated/bindings.json) | The common player maps keys, chooses a view and fills its slots. |
 
 Seventeen reachable scenes each have three layouts. Local play skips the
 review screen. A player key is decoded once and offered to the active
@@ -29,11 +29,11 @@ chart. Only the chart changes the route, accepts a transition, appends the
 terminal fragment or increments the attempt count. The three completion
 flags count distinct endings even when a reader repeats the same case.
 
-[The shared player](../mockup/preview.mjs) selects the first fitting layout in
+[The shared player](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/player/preview.mjs) selects the first fitting layout in
 [manifest order](binding-manifest.md). It fills the reply, progress and
 checklist at named YAML nodes from the SCXML snapshot. Plain Studio
 shows the corresponding first-visit examples without a player.
-[The terminal driver](../mockup/terminal.mjs) handles key decoding, applies
+[The terminal driver](https://github.com/black-belt-badger/tui-mockup-kit/blob/1c19135e98397b96183c9980aaa2c3d830add3e8/player/terminal.mjs) handles key decoding, applies
 the replay's paste policy, coalesces redraws and restores terminal settings on exit.
 Below 40 × 12 input is suspended except for Ctrl+C.
 
@@ -65,10 +65,10 @@ Run `bash mockup/setup.sh` once from the repository root. It builds
 [TUI Studio at the pinned revision](https://github.com/marcus/tui-studio/tree/001147d099c9cede141bc9468d344c679a4ffe71)
 and installs `@tinyactors/scxmljs` 0.6.0 with the local lockfile.
 Play uses the committed outputs. Regeneration needs Stack and the pinned
-GHC toolchain. The generator itself uses only `base`.
+GHC toolchain. The generator uses `base` and the pinned `tui-mockup-kit` library.
 
 ```sh
-stack exec runghc -- -Wall -Werror -idesign design/Generate.hs docs/generated
+make build
 bash design/check.sh
 (cd mockup && npm test)
 bash mockup/terminal-test.sh

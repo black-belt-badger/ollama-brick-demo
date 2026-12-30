@@ -23,7 +23,6 @@ extra-source-files:
     play
     design/Generate.hs
     design/Bindings.hs
-    design/Manifest.hs
     design/Model.hs
     design/Interaction.hs
     design/Studio.hs
@@ -31,10 +30,7 @@ extra-source-files:
     mockup/setup.sh
     mockup/package.json
     mockup/package-lock.json
-    mockup/terminal.mjs
-    mockup/preview.mjs
     mockup/test.mjs
-    mockup/bindings.test.mjs
     mockup/check-shared.sh
     mockup/terminal-test.sh
     docs/player.md
@@ -54,6 +50,7 @@ extra-source-files:
     docs/mockups/complete.png
     docs/mockups/incomplete.png
     docs/mockups/review.png
+    Makefile
     package.yaml
     stack.yaml
     stack.yaml.lock
@@ -72,4 +69,20 @@ executable ollama-brick-demo
   ghc-options: -Wall -Wcompat
   build-depends:
       base ==4.20.*
+  default-language: Haskell2010
+
+executable ollama-brick-demo-generate
+  main-is: Generate.hs
+  other-modules:
+      Bindings
+      Interaction
+      Model
+      Studio
+      Paths_ollama_brick_demo
+  hs-source-dirs:
+      design
+  ghc-options: -Wall -Wcompat
+  build-depends:
+      base ==4.20.*
+    , tui-mockup-kit ==0.1.0.0
   default-language: Haskell2010

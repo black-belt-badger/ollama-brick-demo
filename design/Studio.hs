@@ -2,7 +2,7 @@
 module Studio (board, views) where
 
 import Data.List (intercalate)
-import Manifest (View(..), Slot(..))
+import TUI.Mockup.Manifest (View(..), Slot(..))
 import Model
 import Interaction (flag, keyName, progress)
 
