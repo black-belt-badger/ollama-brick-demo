@@ -20,7 +20,7 @@ function lineItems(lines) {
 }
 
 for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
-  await runBrick(width, height, async ({ session, referenceLines, waitFor, waitForExit, press, sendKey, paste, resize }) => {
+  await runBrick(width, height, async ({ session, referenceLines, waitFor, waitForExit, press, sendKey, paste, resize, checkResizeRecovery }) => {
     async function compare() {
       const reference = referenceLines();
       await waitFor(frame => {
@@ -48,6 +48,17 @@ for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
         }
         assert.equal(session.activeStateIds().at(-1), route + 'Pause');
         if (width === 132) paste('xq\t\r\x03');
+        if (width === 132 && route === 'Daemon' && ending === 'Stopped') {
+          // Pause on attempt two, after the first Complete ending.
+          const paused = structuredClone(session.snapshot());
+          assert.equal(paused.attempts, 2);
+          assert.equal(paused.reply, 'Hel');
+          assert.equal(paused.progress, 'Tried 1/3');
+          await checkResizeRecovery({ keys: ['x', 'enter'], pasted: 'qx', checkRestored: compare });
+          resize(width, height);
+          await compare();
+          assert.deepEqual(session.snapshot(), paused);
+        }
         await key(k);
         assert.equal(session.activeStateIds().at(-1), route + ending);
         await key('x');        // a result cannot consume another fragment
@@ -63,11 +74,6 @@ for (const [width, height] of [[40, 12], [80, 16], [132, 20]]) {
       await key('enter');
       // The decoder recognizes these keys. Pause binds none of them.
       for (const ignored of ['up', 'backspace', 'tab']) await key(ignored);
-      resize(30, 8);
-      await waitFor(f => assert.match(f, /Resize to 40x12/), 'resize below minimum');
-      sendKey('x'); // ignored below minimum
-      resize(40, 12);
-      await compare();
       resize(30, 8);
       await waitFor(f => assert.match(f, /Ctrl\+C exits/), 'interrupt hint');
       sendKey('ctrl+c');

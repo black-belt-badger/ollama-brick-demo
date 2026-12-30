@@ -57,8 +57,11 @@ wait_for_text 'Draft'
 
 play_cloud
 resize_preview 40 12
+terminal_wait_for 'Choose an ending' 'Hel' 'CLOUD via daemon' 'Tried 1/3' 'No network'
+terminal_resize_roundtrip 40 12 'qx' x Enter
+terminal_wait_for 'Choose an ending' 'Hel' 'CLOUD via daemon' 'Tried 1/3'
 send_keys Escape
-wait_for_text 'Stopped by you'
+terminal_wait_for 'Stopped by you' 'Tried 2/3'
 resize_preview 30 8
 wait_for_text 'Resize to 40x12'
 resize_preview 80 16
@@ -80,11 +83,5 @@ send_keys q
 wait_for_text 'status=0'
 cmp "$terminal_tty_dir/before" "$terminal_tty_dir/after"
 
-start_player interrupt 132 20 "$@"
-wait_for_text 'CLOUD via daemon'
-resize_preview 30 8
-wait_for_text 'Resize to 40x12'
-send_keys C-c
-wait_for_text 'status=130'
-cmp "$terminal_tty_dir/before" "$terminal_tty_dir/after"
+terminal_check_small_interrupt 40 12 "$@"
 echo 'PASS all endings, route changes, paste, resize, quit, Ctrl+C and tty restoration'

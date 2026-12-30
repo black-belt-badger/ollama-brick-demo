@@ -288,3 +288,21 @@ Run `npm --prefix mockup test`, `bash mockup/terminal-test.sh --generated`
 and `node mockup/brick-replay.mjs`. The shared tests cover the manifest
 dispatcher and delivery of a Vty paste to the native callback.
 [Kit paste contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/e981da42e769e226e9c8b5475718761ef61f322b/README.md#bracketed-paste-from-the-terminal-to-the-app)
+
+### Resizing a paused replay
+
+The resize scenario starts on the second Daemon attempt. Complete is already
+recorded. Pause shows the partial reply `Hel` and `Tried 1/3`. At 39×12 and
+40×11, typing `x` or Enter would normally choose an ending. Both terminals
+discard those keys. Restoring 40×12 shows the same route, partial reply,
+choice of endings and progress. A real Escape then chooses Stopped, bringing
+progress to `Tried 2/3`.
+
+The [generated-player scenario](../mockup/terminal-test.sh) checks those
+visible outcomes. The [native scenario](../mockup/brick-replay.mjs) compares
+the recovered screen with the generated reference and checks the reference’s
+attempt counter. The kit owns the shared dimension and input checks.
+[Kit resize contract](https://github.com/black-belt-badger/tui-mockup-kit/blob/f1ed3f9e1baa3d1e4ce82a14c38f0e0450dbe249/README.md#resizing-below-the-minimum)
+
+Reproduce with `bash mockup/terminal-test.sh --generated` and
+`node mockup/brick-replay.mjs` after setup and build.
