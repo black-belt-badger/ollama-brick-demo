@@ -20,6 +20,15 @@ tested-with:
     GHC == 9.10.3
 extra-source-files:
     README.md
+    docs/chat-design.md
+    docs/evidence-and-cost.md
+    docs/mockups/README.md
+    docs/mockups/chat.tui.yaml
+    docs/mockups/chat.scxml
+    docs/mockups/check.mjs
+    docs/mockups/complete.png
+    docs/mockups/incomplete.png
+    docs/mockups/review.png
     package.yaml
     stack.yaml
     stack.yaml.lock

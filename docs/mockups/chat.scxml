@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One synthetic cloud attempt. Review includes a frozen plan. No effects.
+     "play" consumes the approval and replays the first frame synchronously. -->
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0"
+       name="RecordedGreeting" datamodel="ecmascript" initial="draft">
+  <datamodel>
+    <data id="reply" expr="''"/>
+    <data id="attempts" expr="0"/>
+  </datamodel>
+  <state id="draft">
+    <transition event="review" target="review"/>
+  </state>
+  <state id="review">
+    <transition event="back changed" target="draft"/>
+    <transition event="play" target="receiving">
+      <assign location="attempts" expr="attempts + 1"/>
+      <assign location="reply" expr="'Hel'"/>
+    </transition>
+  </state>
+  <state id="receiving" initial="streaming">
+    <transition event="last" target="complete">
+      <assign location="reply" expr="reply + 'lo!'"/>
+    </transition>
+    <transition event="eof" target="incomplete"/>
+    <state id="streaming">
+      <transition event="escape" target="stopping"/>
+    </state>
+    <state id="stopping">
+      <transition event="readerStopped" target="stopped"/>
+    </state>
+  </state>
+  <state id="partial">
+    <transition event="restore" target="draft">
+      <assign location="reply" expr="''"/>
+    </transition>
+    <state id="stopped"/>
+    <state id="incomplete"/>
+  </state>
+  <state id="complete"/>
+</scxml>
