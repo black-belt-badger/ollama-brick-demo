@@ -1,5 +1,13 @@
 # Ollama Brick demo
 
+## Parked on 31 December 2026
+
+We integrated the native offline replay in [PR #67](https://github.com/black-belt-badger/ollama-brick-demo/pull/67). Three routes each support Complete, Stopped and Incomplete. All nine combinations matched the generated mockup at three terminal sizes in colour and monochrome, for 54 comparisons.
+
+The fixed recording made small differences repeatable. Comparing the wide Complete view with the original mockup recovered the line-item cost breakdown and tokens per second. Checking compact views exposed a missing no-retry cue. The walkthrough demonstrates how the interface communicates illustrative costs and uncertain outcomes. Live inference, billing and SQLite history remain design ideas.
+
+**When we resume**, run the native replay below and `./play --generated`. Try the same cloud route twice, once to completion and once with an incomplete reply. Ask a reader to explain what happened, whether a retry occurred and what the displayed cost establishes. Use their answers to choose the next change. The nine route and ending combinations in [the replay checks](mockup/brick-replay.mjs) are the comparison baseline.
+
 Build the demo and regenerate its four design artifacts with `make build`. The generator and terminal player use the same pinned revision of [tui-mockup-kit](https://github.com/black-belt-badger/tui-mockup-kit). Each demo owns its Haskell design and acceptance tests. Playback uses the checked-in bundle.
 The [shared generator comparison](https://github.com/black-belt-badger/tui-mockup-kit/blob/ab6fd38219fd9ff272871708d57ed805bea7ee96/README.md#comparison-at-extraction) records which Studio and SCXML rules the kit owns. Route review, reply fragments and ending progress live in this demo.
 
