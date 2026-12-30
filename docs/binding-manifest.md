@@ -458,7 +458,7 @@ passed all nine route/ending combinations at three sizes in color and with `NO_C
 
 ## Disconnecting two separate PTYs
 
-Stack and npm pin `tui-mockup-kit` at `c51473e643732e832d795714db8f04072021fff5`.
+The split-PTY tests used `tui-mockup-kit` at `c51473e643732e832d795714db8f04072021fff5`.
 On Linux 6.12.122, a supervisor launched `./play --generated` and the installed
 `ollama-brick-demo --replay` at 132×20 with separate input and output PTYs.
 It selected Local and waited for `Choose an ending` before closing the masters.
@@ -478,7 +478,7 @@ The supervisor distinguished normal exit 129 (raw wait status 33024) from
 termination by SIGHUP (raw status 1). The Brick matrix recorded one SIGHUP, with stdin closing first and stdout controlling.
 In a further 500 native launches with stdout controlling, closing stdin and
 then stdout back-to-back produced 497 normal exits of 129 and three SIGHUP
-terminations. This pin still has an intermittent native disconnect failure.
+terminations.
 [Shared runner regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/c51473e643732e832d795714db8f04072021fff5/README.md#closing-both-separate-ptys)
 
 `bash ci/verify.sh` regenerated the four artifacts byte-for-byte, passed the
@@ -486,3 +486,29 @@ Haskell tests and built the source distribution. `npm --prefix mockup test`
 and `bash mockup/terminal-test.sh --generated` passed. Running
 `node mockup/brick-replay.mjs` in color and with `NO_COLOR=1` passed all
 nine route/ending combinations at three terminal sizes (54 comparisons).
+
+## Controlling stdout closes during cleanup
+
+Stack and npm pin `tui-mockup-kit` at `fcf1a0170876b86a11935b7e3cf4c887dc4d11a8`.
+On Linux 6.12.122, a supervisor launched the installed `ollama-brick-demo --replay`
+with two 132×20 PTYs. It selected Local and waited for `Choose an ending`. It verified that the
+child was the foreground session leader on the stdout PTY, then closed stdin's master.
+
+To force the late close, a temporary `LD_PRELOAD` wrapper paused cleanup
+immediately after the real `sigaction(SIGHUP, …)` installed the final disposition.
+The supervisor checked that disposition in `/proc`, closed stdout's master,
+and released the fixed executable. With the old pin, all three control runs
+died by SIGHUP after restoring `SIG_DFL`. With the new pin, all 100 forced
+runs installed `SIG_IGN` and exited normally with code 129. A separate syscall
+trace showed `exit_group(129)` and `wait4` reporting `WIFEXITED`.
+
+The ordinary executable also exited normally with 129 in 500/500 back-to-back
+stdin-first closes. In both sets of fixed trials the raw wait status was
+33024, stderr was empty, and each child exited within eight seconds.
+[Kit fix and regression](https://github.com/black-belt-badger/tui-mockup-kit/blob/fcf1a0170876b86a11935b7e3cf4c887dc4d11a8/README.md#controlling-stdout-closes-after-brick-teardown)
+
+`bash ci/verify.sh` regenerated the four artifacts byte-for-byte, passed the
+Haskell tests and built the source distribution. `npm --prefix mockup test`
+and `bash mockup/terminal-test.sh --generated` passed. `node mockup/brick-replay.mjs`
+passed all nine route/ending combinations at three sizes in color and with `NO_COLOR=1`
+(54 comparisons against the generated reference).
