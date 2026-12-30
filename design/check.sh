@@ -19,27 +19,19 @@ cp design/*.hs "$tmp/"
 sed -i "s/Letter 'x'/Letter 'z'/" "$tmp/Model.hs"
 generate "$tmp"
 (cd mockup && node --input-type=module - "$tmp" <<'JS'
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { compileDocument } from './.studio/dist/index.js';
-import { loadPlayer } from '@black-belt-badger/tui-mockup-kit';
-const read = file => readFileSync(process.argv[2] + '/' + file, 'utf8');
-const frames = compileDocument(read('chat.tui.yaml')).screens.filter(s => s.name.includes('Pause'));
-assert.equal(frames.length, 9);
-for (const frame of frames) {
-  const grid = frame.cells.map(row => row.map(c => c.char).join('')).join('\n');
-  assert.ok(grid.includes('z drop') && !grid.includes('x drop'));
-}
-assert.ok(read('guide.md').includes('`z` drop'));
-const player = await loadPlayer(process.argv[2] + '/bindings.json');
-const s = await player.start();
-try {
-  for (const [key, state] of [['enter', 'DaemonReview'], ['enter', 'DaemonPause'],
-                              ['x', 'DaemonPause'], ['z', 'DaemonIncomplete']]) {
-    await player.press(s, key);
-    assert.equal(s.activeStateIds().at(-1), state);
-  }
-} finally { s.dispose(); }
+import test from 'node:test';
+import { assertKeyRebinding } from '@black-belt-badger/tui-mockup-kit/testing';
+
+test('rebinding drop updates all Pause hints and the guide and reaches Incomplete', async t => {
+  await assertKeyRebinding(t, process.argv[2], {
+    selectScreen: name => name.includes('Pause'),
+    screenCount: 9,
+    hint: { before: 'x drop', after: 'z drop' },
+    guide: { before: '`x` drop', after: '`z` drop' },
+    steps: [['enter', 'DaemonReview'], ['enter', 'DaemonPause'],
+            ['x', 'DaemonPause'], ['z', 'DaemonIncomplete']],
+  });
+});
 JS
 )
 echo 'PASS one key change updates help, layouts, bindings and behavior'
